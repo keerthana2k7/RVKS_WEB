@@ -189,6 +189,10 @@ export const Auth = {
     }
     Api.clearAuth();
     Auth.user = null;
+    const uEl = document.getElementById("loginUsername");
+    const pEl = document.getElementById("loginPassword");
+    if (uEl) uEl.value = "";
+    if (pEl) pEl.value = "";
     const loginView = document.getElementById("loginView");
     const appView = document.getElementById("appView");
     if (loginView) loginView.style.display = "flex";

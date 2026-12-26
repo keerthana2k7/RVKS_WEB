@@ -1,5 +1,5 @@
 // RVKS WEB - Service Worker for Offline Static Asset Caching (Network-First Strategy)
-const CACHE_NAME = "rvks-farm-cache-v9";
+const CACHE_NAME = "rvks-farm-cache-v10";
 const ASSETS_TO_CACHE = [
   "/",
   "/index.html",

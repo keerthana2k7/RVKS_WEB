@@ -1,5 +1,5 @@
 /* RVKS WEB: Poultry Farm Management System - Base & Design System */
-@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap');
+/* Uses local system font stack (no external Google Fonts request, offline-ready & strict CSP clean) */
 
 :root {
   /* Color Palette - Vibrant Emerald & Warm Amber */

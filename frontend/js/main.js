@@ -1796,12 +1796,40 @@ function loadProfile() {
 }
 
 // ----------------- EXPORT & PRINT ACTIONS ----------------- //
-window.exportReportCSV = function() {
+window.exportReportCSV = async function() {
   const reportType = document.getElementById("reportTypeSelect")?.value || "complete";
   const fromDate = document.getElementById("reportFromDate")?.value || "";
   const toDate = document.getElementById("reportToDate")?.value || "";
-  const url = `/api/reports/${reportType}?format=csv&from_date=${fromDate}&to_date=${toDate}&token=${Api.getToken()}`;
-  window.open(url, "_blank");
+  try {
+    const params = new URLSearchParams({ format: "csv" });
+    if (fromDate) params.set("from_date", fromDate);
+    if (toDate) params.set("to_date", toDate);
+    const res = await fetch(`/api/reports/${encodeURIComponent(reportType)}?${params.toString()}`, {
+      method: "GET",
+      credentials: "same-origin",
+    });
+    if (res.status === 401) {
+      window.dispatchEvent(new CustomEvent("auth:unauthorized"));
+      return;
+    }
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      showToast("Export Failed", "error", err.error || "Unable to export CSV report.");
+      return;
+    }
+    const blob = await res.blob();
+    const dlUrl = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = dlUrl;
+    link.download = `RVKS_Farm_${reportType}_${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(dlUrl), 1000);
+    showToast("CSV Exported", "success", `Downloaded ${reportType} report.`);
+  } catch (err) {
+    showToast("Export Failed", "error", err.message || "Network error during CSV export.");
+  }
 };
 
 window.printReport = function() {
@@ -1845,14 +1873,16 @@ export async function initializeApp() {
     if (!input.value) input.value = todayIso;
   });
 
-  // 7. Check Authentication State
-  await Auth.checkAuth(async (user) => {
+  // 7. Register post-login callback so interactive login immediately loads the dashboard
+  window.onAuthSuccess = async (user) => {
     State.user = user;
     await populateDropdowns();
     await navigateTo("dashboard");
-    // Pre-cache other view pages in background for instant responsiveness
     preloadAllViews().catch(e => console.warn("Preload views:", e));
-  });
+  };
+
+  // 8. Check Authentication State
+  await Auth.checkAuth(window.onAuthSuccess);
 }
 
 // Bootstrap on DOM load
