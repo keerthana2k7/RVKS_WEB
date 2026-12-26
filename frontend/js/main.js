@@ -3,6 +3,7 @@ import { Api } from "./api.js";
 import { OfflineSync } from "./offline_sync.js";
 import { showToast, openModal, closeModal, formatDate, formatDateTime, escapeHtml } from "./utils.js";
 import { Auth } from "./auth.js";
+import { initDelegatedEvents } from "./events.js";
 import { loadDashboard } from "./dashboard.js?v=20261226_sec1";
 import { loadComponent, loadShellComponents, ensureViewLoaded, preloadAllViews, initModalListeners, populateDropdowns, initForms } from "./components.js";
 
@@ -173,7 +174,7 @@ function renderWorkersTable(workers) {
     <tr>
       <td><strong>${escapeHtml(w.worker_code)}</strong></td>
       <td>
-        <strong style="color: #fff; cursor: pointer;" onclick="window.viewWorkerHistory(${w.id})" title="Click to view history">${escapeHtml(w.name)}</strong>
+        <strong style="color: #fff; cursor: pointer;" data-click="viewWorkerHistory" data-id="${escapeHtml(w.id)}" title="Click to view history">${escapeHtml(w.name)}</strong>
       </td>
       <td>${escapeHtml(w.job_role)}</td>
       <td>
@@ -191,19 +192,19 @@ function renderWorkersTable(workers) {
       </td>
       <td>
         <div style="display: flex; gap: 0.35rem; justify-content: center; flex-wrap: wrap;">
-          <button class="btn btn-primary btn-sm" onclick="window.openMakePayment(${w.id})" title="Make Payment for ${escapeHtml(w.name)}">
+          <button class="btn btn-primary btn-sm" data-click="openMakePayment" data-id="${escapeHtml(w.id)}" title="Make Payment for ${escapeHtml(w.name)}">
             💳 Pay
           </button>
-          <button class="btn btn-secondary btn-sm" onclick="window.editWorker(${w.id})" title="Edit Worker Details">
+          <button class="btn btn-secondary btn-sm" data-click="editWorker" data-id="${escapeHtml(w.id)}" title="Edit Worker Details">
             ✏️ Edit
           </button>
-          <button class="btn btn-secondary btn-sm" onclick="window.viewWorkerHistory(${w.id})" title="View Attendance & Payment History">
+          <button class="btn btn-secondary btn-sm" data-click="viewWorkerHistory" data-id="${escapeHtml(w.id)}" title="View Attendance & Payment History">
             📜 History
           </button>
-          <button class="btn btn-secondary btn-sm" onclick="window.toggleWorkerStatus(${w.id}, '${w.status === 'Active' ? 'Inactive' : 'Active'}')" title="Toggle Active/Inactive">
+          <button class="btn btn-secondary btn-sm" data-click="toggleWorkerStatus" data-id="${escapeHtml(w.id)}" data-status="${w.status === 'Active' ? 'Inactive' : 'Active'}" title="Toggle Active/Inactive">
             ${w.status === 'Active' ? 'Deactivate' : 'Activate'}
           </button>
-          <button class="btn btn-danger btn-sm" onclick="window.deleteWorker(${w.id}, '${w.name.replace(/'/g, "\\'")}')" title="Delete Record">
+          <button class="btn btn-danger btn-sm" data-click="deleteWorker" data-id="${escapeHtml(w.id)}" data-name="${escapeHtml(w.name)}" title="Delete Record">
             🗑️
           </button>
         </div>
@@ -421,15 +422,15 @@ async function loadAttendance() {
       <td>${escapeHtml(r.job_role)}</td>
       <td>
         <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
-          <label style="cursor: pointer;"><input type="radio" name="att_${r.worker_id}" value="Present" ${r.status === 'Present' ? 'checked' : ''} onchange="window.markAttendance(${r.worker_id}, 'Present')"> Present</label>
-          <label style="cursor: pointer;"><input type="radio" name="att_${r.worker_id}" value="Absent" ${r.status === 'Absent' ? 'checked' : ''} onchange="window.markAttendance(${r.worker_id}, 'Absent')"> Absent</label>
-          <label style="cursor: pointer;"><input type="radio" name="att_${r.worker_id}" value="Half Day" ${r.status === 'Half Day' ? 'checked' : ''} onchange="window.markAttendance(${r.worker_id}, 'Half Day')"> Half Day</label>
-          <label style="cursor: pointer;"><input type="radio" name="att_${r.worker_id}" value="Leave" ${r.status === 'Leave' ? 'checked' : ''} onchange="window.markAttendance(${r.worker_id}, 'Leave')"> Leave</label>
+          <label style="cursor: pointer;"><input type="radio" name="att_${r.worker_id}" value="Present" ${r.status === 'Present' ? 'checked' : ''} data-change="markAttendance" data-id="${escapeHtml(r.worker_id)}" data-status="Present"> Present</label>
+          <label style="cursor: pointer;"><input type="radio" name="att_${r.worker_id}" value="Absent" ${r.status === 'Absent' ? 'checked' : ''} data-change="markAttendance" data-id="${escapeHtml(r.worker_id)}" data-status="Absent"> Absent</label>
+          <label style="cursor: pointer;"><input type="radio" name="att_${r.worker_id}" value="Half Day" ${r.status === 'Half Day' ? 'checked' : ''} data-change="markAttendance" data-id="${escapeHtml(r.worker_id)}" data-status="Half Day"> Half Day</label>
+          <label style="cursor: pointer;"><input type="radio" name="att_${r.worker_id}" value="Leave" ${r.status === 'Leave' ? 'checked' : ''} data-change="markAttendance" data-id="${escapeHtml(r.worker_id)}" data-status="Leave"> Leave</label>
         </div>
       </td>
-      <td><input type="text" class="form-control" style="padding: 0.25rem 0.5rem; font-size: 0.85rem;" value="${escapeHtml(r.check_in_time || '')}" placeholder="06:30" onblur="window.updateAttTime(${r.worker_id}, 'check_in', this.value)"></td>
-      <td><input type="text" class="form-control" style="padding: 0.25rem 0.5rem; font-size: 0.85rem;" value="${escapeHtml(r.check_out_time || '')}" placeholder="18:00" onblur="window.updateAttTime(${r.worker_id}, 'check_out', this.value)"></td>
-      <td><input type="text" class="form-control" style="padding: 0.25rem 0.5rem; font-size: 0.85rem;" value="${escapeHtml(r.notes || '')}" placeholder="Notes" onblur="window.updateAttNotes(${r.worker_id}, this.value)"></td>
+      <td><input type="text" class="form-control" style="padding: 0.25rem 0.5rem; font-size: 0.85rem;" value="${escapeHtml(r.check_in_time || '')}" placeholder="06:30" data-blur="updateAttTime" data-id="${escapeHtml(r.worker_id)}" data-field="check_in"></td>
+      <td><input type="text" class="form-control" style="padding: 0.25rem 0.5rem; font-size: 0.85rem;" value="${escapeHtml(r.check_out_time || '')}" placeholder="18:00" data-blur="updateAttTime" data-id="${escapeHtml(r.worker_id)}" data-field="check_out"></td>
+      <td><input type="text" class="form-control" style="padding: 0.25rem 0.5rem; font-size: 0.85rem;" value="${escapeHtml(r.notes || '')}" placeholder="Notes" data-blur="updateAttNotes" data-id="${escapeHtml(r.worker_id)}"></td>
     </tr>
   `).join("");
 }
@@ -582,10 +583,10 @@ export async function loadPayments() {
               </td>
               <td style="text-align: center;">
                 <div style="display: flex; gap: 0.35rem; justify-content: center; flex-wrap: wrap;">
-                  <button class="btn btn-primary btn-sm" onclick="window.openMakePayment(${w.worker_id})" title="Make Payment for ${escapeHtml(w.name)}">
+                  <button class="btn btn-primary btn-sm" data-click="openMakePayment" data-id="${escapeHtml(w.worker_id)}" title="Make Payment for ${escapeHtml(w.name)}">
                     💳 Make Payment
                   </button>
-                  <button class="btn btn-secondary btn-sm" onclick="window.viewWorkerPaymentHistory(${w.worker_id})" title="View History">
+                  <button class="btn btn-secondary btn-sm" data-click="viewWorkerPaymentHistory" data-id="${escapeHtml(w.worker_id)}" title="View History">
                     📜 View History
                   </button>
                 </div>
@@ -1092,7 +1093,7 @@ async function loadSuppliers() {
       <td><strong>₹${Number(s.total_purchase_amount).toLocaleString()}</strong></td>
       <td><span style="color: var(--danger-500); font-weight: 600;">₹${Number(s.pending_payments).toLocaleString()}</span></td>
       <td>
-        <button class="btn btn-secondary btn-sm" onclick="window.viewSupplierHistory(${s.id})">
+        <button class="btn btn-secondary btn-sm" data-click="viewSupplierHistory" data-id="${escapeHtml(s.id)}">
           View History
         </button>
       </td>
@@ -1280,10 +1281,10 @@ function renderDealsTable(deals) {
         </td>
         <td style="text-align: center;">
           <div style="display: flex; gap: 0.35rem; justify-content: center; flex-wrap: wrap;">
-            <button class="btn btn-primary btn-sm" onclick="window.openRecordDealPayment(${d.id})" title="Record Payment for Deal ${escapeHtml(d.purchase_code)}">
+            <button class="btn btn-primary btn-sm" data-click="openRecordDealPayment" data-id="${escapeHtml(d.id)}" title="Record Payment for Deal ${escapeHtml(d.purchase_code)}">
               💳 Payment
             </button>
-            <button class="btn btn-secondary btn-sm" onclick="window.openDealPaymentHistory(${d.id})" title="View Payment History">
+            <button class="btn btn-secondary btn-sm" data-click="openDealPaymentHistory" data-id="${escapeHtml(d.id)}" title="View Payment History">
               📜 History
             </button>
           </div>
@@ -1590,7 +1591,7 @@ async function loadRecipes() {
         </div>
       </div>
       <div style="margin-top: 1.25rem;">
-        <button class="btn btn-primary btn-sm" style="width: 100%;" onclick="window.quickProduceFromRecipe(${r.id}, '${r.feed_type}', '${r.recipe_name}')">
+        <button class="btn btn-primary btn-sm" style="width: 100%;" data-click="quickProduceFromRecipe" data-id="${escapeHtml(r.id)}" data-feed-type="${escapeHtml(r.feed_type)}" data-recipe-name="${escapeHtml(r.recipe_name)}">
           Produce Feed with this Recipe
         </button>
       </div>
@@ -1825,7 +1826,8 @@ export async function initializeApp() {
   // 2. Load Shell Components (Navbar, Sidebar, Footer, Modals, Toast)
   await loadShellComponents();
 
-  // 3. Initialize Event Delegation for Modals, Nav items, Theme, and Sync
+  // 3. Initialize Event Delegation for Modals, Nav items, Theme, Sync & Declarative Controls
+  initDelegatedEvents();
   initModalListeners();
 
   // 4. Bind Action Form Submit Handlers

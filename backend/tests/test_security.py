@@ -224,6 +224,23 @@ class TestSecurityControls(unittest.TestCase):
         api_js = (PROJECT_ROOT / "frontend/js/api.js").read_text(encoding="utf-8")
         self.assertIsNone(re.search(r'localStorage\.setItem\(["\']rvks_token["\']', api_js))
 
+    def test_strict_csp_vendored_chartjs_and_no_inline_handlers(self):
+        import re
+        client = app.test_client()
+        res = client.get("/")
+        csp = res.headers.get("Content-Security-Policy", "")
+        self.assertIn("script-src 'self';", csp)
+        self.assertNotIn("cdn.jsdelivr.net", csp)
+        vendor_chart = PROJECT_ROOT / "frontend/assets/vendor/chart.umd.min.js"
+        self.assertTrue(vendor_chart.is_file(), "Vendored Chart.js must exist")
+        for html_file in (PROJECT_ROOT / "frontend").rglob("*.html"):
+            txt = html_file.read_text(encoding="utf-8")
+            self.assertNotIn("cdn.jsdelivr.net", txt, f"External CDN found in {html_file}")
+            self.assertIsNone(
+                re.search(r"\bon(?:click|submit|change|input|keydown|keyup|focus|blur|load)\s*=", txt, re.I),
+                f"Inline event handler found in {html_file}",
+            )
+
 
 if __name__ == "__main__":
     unittest.main()

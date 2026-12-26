@@ -6,8 +6,8 @@
       <p>Comprehensive 360° analytics, financial statements, and CSV / Print Export.</p>
     </div>
     <div style="display: flex; gap: 0.75rem;">
-      <button class="btn btn-secondary" onclick="window.printReport()">🖨️ Print / PDF</button>
-      <button class="btn btn-primary" onclick="window.exportReportCSV()">📥 Export CSV (Excel)</button>
+      <button class="btn btn-secondary" data-click="printReport">🖨️ Print / PDF</button>
+      <button class="btn btn-primary" data-click="exportReportCSV">📥 Export CSV (Excel)</button>
     </div>
   </div>
 
@@ -16,7 +16,7 @@
     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; align-items: flex-end;">
       <div class="form-group" style="margin-bottom: 0;">
         <label for="reportTypeSelect">Select Report Type</label>
-        <select id="reportTypeSelect" class="form-control" onchange="window.navigateTo('reports')">
+        <select id="reportTypeSelect" class="form-control" data-change="navigateTo" data-arg="reports">
           <option value="complete">Complete Farm 360° Status</option>
           <option value="workers">Worker & Payroll Report</option>
           <option value="attendance">Worker Attendance Report</option>
@@ -30,12 +30,12 @@
 
       <div class="form-group" style="margin-bottom: 0;">
         <label for="reportFromDate">From Date</label>
-        <input type="date" id="reportFromDate" class="form-control" onchange="window.navigateTo('reports')">
+        <input type="date" id="reportFromDate" class="form-control" data-change="navigateTo" data-arg="reports">
       </div>
 
       <div class="form-group" style="margin-bottom: 0;">
         <label for="reportToDate">To Date</label>
-        <input type="date" id="reportToDate" class="form-control" onchange="window.navigateTo('reports')">
+        <input type="date" id="reportToDate" class="form-control" data-change="navigateTo" data-arg="reports">
       </div>
     </div>
   </div>

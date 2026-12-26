@@ -10,8 +10,8 @@ if ! command -v gitleaks >/dev/null 2>&1; then
   exit 1
 fi
 
-# Block staged sensitive files directly
-STAGED_SENSITIVE=$(git diff --cached --name-only --diff-filter=ACM | grep -E '(^|/)\.env($|\.(?!example$))|\.(db|sqlite|sqlite3|pem|key|p12|pfx|bundle)$' || true)
+# Block staged sensitive files directly (POSIX-compatible ERE)
+STAGED_SENSITIVE=$(git diff --cached --name-only --diff-filter=ACM | grep -E '(^|/)\.env($|\.)|\.(db|sqlite|sqlite3|pem|key|p12|pfx|bundle)$' | grep -vE '(^|/)\.env\.example$' || true)
 if [ -n "$STAGED_SENSITIVE" ]; then
   echo "[SECURITY] Commit blocked: staged sensitive file(s) detected:"
   echo "$STAGED_SENSITIVE"

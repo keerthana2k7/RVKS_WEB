@@ -1,5 +1,5 @@
 // RVKS WEB - Service Worker for Offline Static Asset Caching (Network-First Strategy)
-const CACHE_NAME = "rvks-farm-cache-v8";
+const CACHE_NAME = "rvks-farm-cache-v9";
 const ASSETS_TO_CACHE = [
   "/",
   "/index.html",
@@ -11,6 +11,7 @@ const ASSETS_TO_CACHE = [
   "/js/main.js",
   "/js/components.js",
   "/js/auth.js",
+  "/js/events.js",
   "/js/dashboard.js",
   "/js/utils.js",
   "/js/api.js",
@@ -26,6 +27,7 @@ const ASSETS_TO_CACHE = [
   "/pages/payments.html",
   "/pages/workers.html",
   "/pages/login.html",
+  "/assets/vendor/chart.umd.min.js",
   "/manifest.json"
 ];
 

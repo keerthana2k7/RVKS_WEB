@@ -6,7 +6,7 @@
       <p>Farm employee records directory. Add, update, view attendance history, track wages, and manage status.</p>
     </div>
     <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
-      <button class="btn btn-secondary" onclick="window.navigateTo('payments')">💳 Worker Payroll & Payments</button>
+      <button class="btn btn-secondary" data-click="navigateTo" data-arg="payments">💳 Worker Payroll & Payments</button>
       <button class="btn btn-primary" data-open-modal="modalAddWorker">+ Add Worker Record</button>
     </div>
   </div>
@@ -15,11 +15,11 @@
   <div class="table-card" style="margin-bottom: 1rem; padding: 0.75rem 1.25rem;">
     <div style="display: flex; gap: 1rem; flex-wrap: wrap; align-items: center; justify-content: space-between;">
       <div style="display: flex; gap: 0.75rem; flex: 1; min-width: 260px;">
-        <input type="text" id="workerSearchInput" class="form-control" placeholder="Search by name, code, role, or phone..." oninput="window.filterWorkers()">
+        <input type="text" id="workerSearchInput" class="form-control" placeholder="Search by name, code, role, or phone..." data-input="filterWorkers">
       </div>
       <div style="display: flex; gap: 0.5rem; align-items: center;">
         <label for="workerStatusFilter" style="font-size: 0.85rem; color: var(--text-dim); margin-bottom: 0;">Status:</label>
-        <select id="workerStatusFilter" class="form-control" style="width: auto;" onchange="window.filterWorkers()">
+        <select id="workerStatusFilter" class="form-control" style="width: auto;" data-change="filterWorkers">
           <option value="">All Workers</option>
           <option value="Active" selected>Active Only</option>
           <option value="Inactive">Inactive Only</option>

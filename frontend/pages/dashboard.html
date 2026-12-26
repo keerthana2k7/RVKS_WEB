@@ -24,7 +24,7 @@
       <button class="btn-quick-action" data-open-modal="modalRecordEggs">
         <span class="action-icon" style="color: var(--amber-400);">🥚</span> Record Eggs
       </button>
-      <button class="btn-quick-action" onclick="window.navigateTo('attendance')">
+      <button class="btn-quick-action" data-click="navigateTo" data-arg="attendance">
         <span class="action-icon" style="color: var(--primary-400);">📅</span> Mark Attendance
       </button>
       <button class="btn-quick-action" data-open-modal="modalProduceFeed">
@@ -36,7 +36,7 @@
       <button class="btn-quick-action admin-only" data-open-modal="modalRecordPurchase">
         <span class="action-icon" style="color: #8b5cf6;">🛒</span> Material Purchase
       </button>
-      <button class="btn-quick-action admin-only" onclick="window.openMakePayment(null)">
+      <button class="btn-quick-action admin-only" data-click="openMakePayment" data-id="null">
         <span class="action-icon" style="color: #f59e0b;">💳</span> Make Payment
       </button>
       <button class="btn-quick-action admin-only" data-open-modal="modalAddExpense">

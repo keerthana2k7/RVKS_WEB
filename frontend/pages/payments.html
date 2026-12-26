@@ -7,8 +7,8 @@
       <p>Direct payment management for the Farm Owner. Manage worker salaries, advances, extra bonuses, and pending dues with automated balance calculations.</p>
     </div>
     <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
-      <button class="btn btn-secondary" onclick="window.loadPayments()" title="Reload payroll data">🔄 Refresh</button>
-      <button class="btn btn-primary" onclick="window.openMakePayment(null)">+ Make Payment</button>
+      <button class="btn btn-secondary" data-click="loadPayments" title="Reload payroll data">🔄 Refresh</button>
+      <button class="btn btn-primary" data-click="openMakePayment" data-id="null">+ Make Payment</button>
     </div>
   </div>
 
@@ -80,19 +80,19 @@
     <div style="display: flex; gap: 1rem; flex-wrap: wrap; align-items: center; justify-content: space-between;">
       <!-- Search Input -->
       <div style="flex: 1; min-width: 250px;">
-        <input type="text" id="payrollSearchInput" class="form-control" placeholder="🔍 Search worker name, ID, or job role..." oninput="window.filterPayroll()">
+        <input type="text" id="payrollSearchInput" class="form-control" placeholder="🔍 Search worker name, ID, or job role..." data-input="filterPayroll">
       </div>
 
       <!-- Month Filter -->
       <div style="display: flex; gap: 0.5rem; align-items: center;">
         <label for="payrollMonthFilter" style="font-size: 0.85rem; color: var(--text-dim); margin-bottom: 0; white-space: nowrap;">Month Cycle:</label>
-        <input type="month" id="payrollMonthFilter" class="form-control" style="width: auto; min-width: 155px;" onchange="window.filterPayroll()">
+        <input type="month" id="payrollMonthFilter" class="form-control" style="width: auto; min-width: 155px;" data-change="filterPayroll">
       </div>
 
       <!-- Status Filter Dropdown -->
       <div style="display: flex; gap: 0.5rem; align-items: center;">
         <label for="payrollStatusFilter" style="font-size: 0.85rem; color: var(--text-dim); margin-bottom: 0; white-space: nowrap;">Payment Status:</label>
-        <select id="payrollStatusFilter" class="form-control" style="width: auto; min-width: 160px;" onchange="window.filterPayroll()">
+        <select id="payrollStatusFilter" class="form-control" style="width: auto; min-width: 160px;" data-change="filterPayroll">
           <option value="All">All Workers</option>
           <option value="Pending">Pending Only</option>
           <option value="Partially Paid">Partially Paid</option>
@@ -104,7 +104,7 @@
       </div>
 
       <!-- Reset Filter Button -->
-      <button class="btn btn-secondary" onclick="window.resetPayrollFilters()" style="padding: 0.45rem 0.85rem; font-size: 0.85rem;">Reset</button>
+      <button class="btn btn-secondary" data-click="resetPayrollFilters" style="padding: 0.45rem 0.85rem; font-size: 0.85rem;">Reset</button>
     </div>
   </div>
 
@@ -146,7 +146,7 @@
 
   <!-- 4. Collapsible Global Payment Transactions History Table -->
   <div class="table-card" style="margin-top: 1.5rem;">
-    <div class="table-toolbar" style="cursor: pointer; user-select: none;" onclick="window.toggleAllPaymentsList()">
+    <div class="table-toolbar" style="cursor: pointer; user-select: none;" data-click="toggleAllPaymentsList">
       <div style="display: flex; align-items: center; gap: 0.6rem;">
         <span id="allPaymentsChevron">▼</span>
         <h3 style="margin: 0; font-size: 1rem; font-weight: 700;">Recent Payment Transactions History (All Workers)</h3>

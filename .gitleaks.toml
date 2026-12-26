@@ -6,7 +6,7 @@ useDefault = true
 [[rules]]
 id = "rvks-hardcoded-secret-key"
 description = "Hardcoded Flask/JWT/Auth SECRET_KEY assignment"
-regex = '''(?i)\b(RVKS_SECRET_KEY|SECRET_KEY|JWT_SECRET|AUTH_SECRET|API_KEY)\s*=\s*["'][^"']{6,}["']'''
+regex = '''(?i)\b(RVKS_SECRET_KEY|SECRET_KEY|JWT_SECRET|AUTH_SECRET|API_KEY)\s*=\s*["'][^"'\r\n]{6,}["']'''
 tags = ["secret", "rvks"]
 
 [[rules]]
@@ -41,14 +41,8 @@ tags = ["database", "rvks"]
 
 [[rules]]
 id = "rvks-dotenv-file"
-description = "Committed .env secrets file"
+description = "Committed .env secrets file (excludes .env.example template filename only)"
 path = '''(?i)(^|/)\.env(\.[^/]+)?$'''
 tags = ["env", "rvks"]
-
-[allowlist]
-description = "Allow placeholder .env.example, Gitleaks config, and security test regexes"
-paths = [
-  '''(?i)(^|/)\.env\.example$''',
-  '''(?i)(^|/)backend/tests/test_security\.py$''',
-  '''(?i)(^|/)\.gitleaks\.toml$''',
-]
+  [rules.allowlist]
+  paths = ['''(?i)(^|/)\.env\.example$''']

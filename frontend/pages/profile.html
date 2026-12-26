@@ -23,8 +23,8 @@
           <p style="font-size: 0.85rem; color: var(--text-dim); margin-top: 0.35rem;">Status: <span class="badge success">Active</span></p>
         </div>
         <div style="margin-top: 1.25rem; display: flex; gap: 0.5rem; flex-wrap: wrap;">
-          <button class="btn btn-secondary btn-sm" onclick="window.logout()">Sign Out of Admin Session</button>
-          <button class="btn btn-secondary btn-sm" onclick="window.revokeAllSessions && window.revokeAllSessions()">Sign Out All Sessions</button>
+          <button class="btn btn-secondary btn-sm" data-click="logout">Sign Out of Admin Session</button>
+          <button class="btn btn-secondary btn-sm" data-click="revokeAllSessions">Sign Out All Sessions</button>
         </div>
       </div>
     </div>
@@ -50,7 +50,7 @@
         <span class="kpi-title">Rotate Admin Password</span>
         <div class="kpi-icon">🔑</div>
       </div>
-      <form id="formChangePassword" onsubmit="event.preventDefault(); if(window.handleChangePassword) window.handleChangePassword(event); return false;" style="margin-top: 0.75rem; display: flex; flex-direction: column; gap: 0.6rem;">
+      <form id="formChangePassword" data-submit="handleChangePassword" style="margin-top: 0.75rem; display: flex; flex-direction: column; gap: 0.6rem;">
         <input type="password" id="currentPasswordInput" class="form-control" placeholder="Current password" autocomplete="current-password" required>
         <input type="password" id="newPasswordInput" class="form-control" placeholder="New strong password (min 12 chars)" autocomplete="new-password" minlength="12" required>
         <input type="password" id="confirmNewPasswordInput" class="form-control" placeholder="Confirm new password" autocomplete="new-password" minlength="12" required>
@@ -74,7 +74,7 @@
           <div style="font-size: 0.8rem; color: var(--text-dim);">PWA Service Worker caches static assets and syncs actions when connection is restored.</div>
         </div>
         <div style="margin-top: 0.5rem;">
-          <button class="btn btn-secondary btn-sm" onclick="window.navigateTo('audit')">🔍 View Full Audit Trail</button>
+          <button class="btn btn-secondary btn-sm" data-click="navigateTo" data-arg="audit">🔍 View Full Audit Trail</button>
         </div>
       </div>
     </div>

@@ -7,8 +7,8 @@
       <p>Record raw-material deals used for producing farm feed. Manage supplier contracts, deal amounts, advances, payments, and supplier transaction history.</p>
     </div>
     <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
-      <button class="btn btn-secondary" onclick="window.loadPurchases()" title="Reload deal ledger">🔄 Refresh</button>
-      <button class="btn btn-primary admin-only" onclick="window.openNewDealModal()">+ New Material Deal</button>
+      <button class="btn btn-secondary" data-click="loadPurchases" title="Reload deal ledger">🔄 Refresh</button>
+      <button class="btn btn-primary admin-only" data-click="openNewDealModal">+ New Material Deal</button>
     </div>
   </div>
 
@@ -70,13 +70,13 @@
     <div style="display: flex; gap: 1rem; flex-wrap: wrap; align-items: center; justify-content: space-between;">
       <!-- Search Input -->
       <div style="flex: 1; min-width: 250px;">
-        <input type="text" id="dealSearchInput" class="form-control" placeholder="🔍 Search deal code, supplier name, raw material..." oninput="window.filterDeals()">
+        <input type="text" id="dealSearchInput" class="form-control" placeholder="🔍 Search deal code, supplier name, raw material..." data-input="filterDeals">
       </div>
 
       <!-- Supplier Filter -->
       <div style="display: flex; gap: 0.5rem; align-items: center;">
         <label for="dealSupplierFilter" style="font-size: 0.85rem; color: var(--text-dim); margin-bottom: 0; white-space: nowrap;">Supplier:</label>
-        <select id="dealSupplierFilter" class="form-control" style="width: auto; min-width: 170px;" onchange="window.filterDeals()">
+        <select id="dealSupplierFilter" class="form-control" style="width: auto; min-width: 170px;" data-change="filterDeals">
           <option value="All">All Suppliers</option>
         </select>
       </div>
@@ -84,7 +84,7 @@
       <!-- Status Filter Dropdown -->
       <div style="display: flex; gap: 0.5rem; align-items: center;">
         <label for="dealStatusFilter" style="font-size: 0.85rem; color: var(--text-dim); margin-bottom: 0; white-space: nowrap;">Status:</label>
-        <select id="dealStatusFilter" class="form-control" style="width: auto; min-width: 150px;" onchange="window.filterDeals()">
+        <select id="dealStatusFilter" class="form-control" style="width: auto; min-width: 150px;" data-change="filterDeals">
           <option value="All">All Statuses</option>
           <option value="Pending">Pending Only</option>
           <option value="Partially Paid">Partially Paid</option>
@@ -93,7 +93,7 @@
       </div>
 
       <!-- Reset Filter Button -->
-      <button class="btn btn-secondary" onclick="window.resetDealFilters()" style="padding: 0.45rem 0.85rem; font-size: 0.85rem;">Reset</button>
+      <button class="btn btn-secondary" data-click="resetDealFilters" style="padding: 0.45rem 0.85rem; font-size: 0.85rem;">Reset</button>
     </div>
   </div>
 

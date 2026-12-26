@@ -219,17 +219,17 @@
       <h3 style="color: #10b981;"><span>🌾</span> Record Feed Raw Material Deal</h3>
       <button class="modal-close-btn" aria-label="Close modal">&times;</button>
     </div>
-    <form id="formRecordPurchase" onsubmit="window.submitRecordDeal(event)">
+    <form id="formRecordPurchase" data-submit="submitRecordDeal">
       <div class="modal-body">
         <!-- Supplier & Raw Material Selection -->
         <div class="form-row">
           <div class="form-group">
             <label for="purSupplierSelect">Supplier (Name & ID) *</label>
-            <select id="purSupplierSelect" class="form-control" required onchange="window.updateDealPreview()"></select>
+            <select id="purSupplierSelect" class="form-control" required data-change="updateDealPreview"></select>
           </div>
           <div class="form-group">
             <label for="purMaterialSelect">Feed Raw Material *</label>
-            <select id="purMaterialSelect" class="form-control" required onchange="window.onDealMaterialSelected()"></select>
+            <select id="purMaterialSelect" class="form-control" required data-change="onDealMaterialSelected"></select>
           </div>
         </div>
 
@@ -261,7 +261,7 @@
         <div class="form-row">
           <div class="form-group" style="flex: 2;">
             <label for="purQty">Quantity *</label>
-            <input type="number" id="purQty" class="form-control" min="0.1" step="any" placeholder="e.g. 1000" required oninput="window.updateDealPreview()">
+            <input type="number" id="purQty" class="form-control" min="0.1" step="any" placeholder="e.g. 1000" required data-input="updateDealPreview">
           </div>
           <div class="form-group" style="flex: 1;">
             <label for="purUnit">Unit</label>
@@ -269,7 +269,7 @@
           </div>
           <div class="form-group" style="flex: 2;">
             <label for="purRate">Rate per Unit (₹) *</label>
-            <input type="number" id="purRate" class="form-control" step="0.05" min="0.01" placeholder="e.g. 30.00" required oninput="window.updateDealPreview()">
+            <input type="number" id="purRate" class="form-control" step="0.05" min="0.01" placeholder="e.g. 30.00" required data-input="updateDealPreview">
           </div>
         </div>
 
@@ -277,11 +277,11 @@
         <div class="form-row">
           <div class="form-group">
             <label for="purTransport">Transport Cost (₹)</label>
-            <input type="number" id="purTransport" class="form-control" value="0" min="0" step="any" oninput="window.updateDealPreview()">
+            <input type="number" id="purTransport" class="form-control" value="0" min="0" step="any" data-input="updateDealPreview">
           </div>
           <div class="form-group">
             <label for="purAdvancePaid">Advance Paid to Supplier (₹)</label>
-            <input type="number" id="purAdvancePaid" class="form-control" value="0" min="0" step="any" placeholder="e.g. 10000" oninput="window.updateDealPreview()">
+            <input type="number" id="purAdvancePaid" class="form-control" value="0" min="0" step="any" placeholder="e.g. 10000" data-input="updateDealPreview">
           </div>
         </div>
 
@@ -351,7 +351,7 @@
       <h3 style="color: #60a5fa;"><span>💳</span> Record Supplier Deal Payment</h3>
       <button class="modal-close-btn" aria-label="Close modal">&times;</button>
     </div>
-    <form id="formRecordDealPayment" onsubmit="window.submitRecordDealPayment(event)">
+    <form id="formRecordDealPayment" data-submit="submitRecordDealPayment">
       <input type="hidden" id="dpayDealId">
       <div class="modal-body">
         <!-- Deal Info Banner -->
@@ -394,7 +394,7 @@
         <div class="form-row">
           <div class="form-group">
             <label for="dpayAmount">Amount to Pay (₹) *</label>
-            <input type="number" id="dpayAmount" class="form-control" step="any" min="0.01" placeholder="e.g. 15000" required oninput="window.updateDealPaymentPreview()">
+            <input type="number" id="dpayAmount" class="form-control" step="any" min="0.01" placeholder="e.g. 15000" required data-input="updateDealPaymentPreview">
           </div>
           <div class="form-group">
             <label for="dpayMethodSelect">Payment Method *</label>
@@ -493,13 +493,13 @@
       <h3 style="color: #f59e0b;"><span>💳</span> Make Worker Payment</h3>
       <button class="modal-close-btn" aria-label="Close modal">&times;</button>
     </div>
-    <form id="formRecordPayment" onsubmit="window.submitRecordPayment(event)">
+    <form id="formRecordPayment" data-submit="submitRecordPayment">
       <div class="modal-body">
         <!-- Worker selector & Salary Period -->
         <div class="form-row">
           <div class="form-group" style="flex: 2;">
             <label for="payWorkerSelect">Select Worker *</label>
-            <select id="payWorkerSelect" class="form-control" required onchange="window.onPayWorkerSelected()"></select>
+            <select id="payWorkerSelect" class="form-control" required data-change="onPayWorkerSelected"></select>
           </div>
           <div class="form-group" style="flex: 1;">
             <label for="payPeriod">Salary Period *</label>
@@ -535,7 +535,7 @@
           </div>
           <div class="form-group">
             <label for="payTypeSelect">Payment Type *</label>
-            <select id="payTypeSelect" class="form-control" onchange="window.updatePayFormPreview()">
+            <select id="payTypeSelect" class="form-control" data-change="updatePayFormPreview">
               <option value="Salary" selected>Regular Salary</option>
               <option value="Advance">Advance Payment (Before Due Date)</option>
               <option value="Extra">Extra Payment</option>
@@ -549,12 +549,12 @@
         <div class="form-row">
           <div class="form-group">
             <label for="payAmount">Base Amount Paid (₹) *</label>
-            <input type="number" id="payAmount" class="form-control" step="any" min="0" placeholder="e.g. 10000" required oninput="window.updatePayFormPreview()">
+            <input type="number" id="payAmount" class="form-control" step="any" min="0" placeholder="e.g. 10000" required data-input="updatePayFormPreview">
             <small style="color: var(--text-dim); font-size: 0.75rem;">Regular salary or advance portion</small>
           </div>
           <div class="form-group">
             <label for="payExtraAmount">Extra Amount (₹)</label>
-            <input type="number" id="payExtraAmount" class="form-control" step="any" min="0" value="0" placeholder="e.g. 2000" oninput="window.updatePayFormPreview()">
+            <input type="number" id="payExtraAmount" class="form-control" step="any" min="0" value="0" placeholder="e.g. 2000" data-input="updatePayFormPreview">
             <small style="color: var(--text-dim); font-size: 0.75rem;">Separate from regular salary</small>
           </div>
         </div>
@@ -694,7 +694,7 @@
     </div>
     <div class="modal-footer">
       <button type="button" class="btn btn-secondary" data-close-modal>Close</button>
-      <button type="button" class="btn btn-primary" id="btnHistoryMakePayment" onclick="closeModal('modalWorkerPaymentHistory'); window.openMakePayment(window.activeHistoryWorkerId);">💳 Make Payment for Worker</button>
+      <button type="button" class="btn btn-primary" id="btnHistoryMakePayment" data-click="openHistoryMakePayment">💳 Make Payment for Worker</button>
     </div>
   </div>
 </div>
