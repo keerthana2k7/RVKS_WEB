@@ -1,5 +1,5 @@
 // RVKS WEB - Service Worker for Offline Static Asset Caching (Network-First Strategy)
-const CACHE_NAME = "rvks-farm-cache-v7";
+const CACHE_NAME = "rvks-farm-cache-v8";
 const ASSETS_TO_CACHE = [
   "/",
   "/index.html",
@@ -58,8 +58,8 @@ self.addEventListener("activate", (e) => {
 });
 
 self.addEventListener("fetch", (e) => {
-  // Let API requests go directly to network
-  if (e.request.url.includes("/api/")) {
+  // Only cache same-origin GET requests; never cache API responses
+  if (e.request.method !== "GET" || e.request.url.includes("/api/") || !e.request.url.startsWith(self.location.origin)) {
     return;
   }
 

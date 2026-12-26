@@ -2,10 +2,9 @@ from flask import Blueprint, request, jsonify, g
 from datetime import datetime
 from database.db import get_db, log_audit
 from routes.auth import admin_required, login_required
+from security import parse_non_negative_float
 
 workers_bp = Blueprint("workers", __name__, url_prefix="/api/workers")
-
-# ----------------- WORKERS CRUD (ADMIN ONLY) ----------------- #
 
 @workers_bp.route("", methods=["GET"])
 @admin_required
@@ -81,13 +80,16 @@ def create_worker():
     job_role = data.get("job_role", "").strip()
     date_of_joining = data.get("date_of_joining", datetime.now().strftime("%Y-%m-%d"))
     salary_type = data.get("salary_type", "Monthly")
-    salary_amount = float(data.get("salary_amount", 0.0))
-    phone = data.get("phone", "").strip()
-    address = data.get("address", "").strip()
-    payment_status = data.get("payment_status", "Pending")
+    try:
+        salary_amount = parse_non_negative_float(data.get("salary_amount", 0.0), "salary_amount")
+    except ValueError as e:
+        return jsonify({"error": str(e)}), 400
+    phone = str(data.get("phone", "")).strip()
+    address = str(data.get("address", "")).strip()
+    payment_status = str(data.get("payment_status", "Pending")).strip()
     payment_date = data.get("payment_date")
-    payment_method = data.get("payment_method", "Cash")
-    notes = data.get("notes", "").strip()
+    payment_method = str(data.get("payment_method", "Cash")).strip()
+    notes = str(data.get("notes", "")).strip()
     
     if not name or not job_role:
         return jsonify({"error": "Worker name and job role are required"}), 400
@@ -601,8 +603,11 @@ def record_payment():
     data = request.get_json() or {}
     worker_id = data.get("worker_id")
     payment_date = data.get("payment_date", datetime.now().strftime("%Y-%m-%d"))
-    amount = float(data.get("amount", 0.0))
-    extra_amount = float(data.get("extra_amount", 0.0))
+    try:
+        amount = parse_non_negative_float(data.get("amount", 0.0), "amount")
+        extra_amount = parse_non_negative_float(data.get("extra_amount", 0.0), "extra_amount")
+    except ValueError as e:
+        return jsonify({"error": str(e)}), 400
     payment_type = data.get("payment_type", "Salary")
     extra_reason = data.get("extra_reason", "").strip() or None
     payment_method = data.get("payment_method", "Cash")

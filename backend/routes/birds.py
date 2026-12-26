@@ -2,6 +2,7 @@ from flask import Blueprint, request, jsonify, g
 from datetime import datetime
 from database.db import get_db, log_audit
 from routes.auth import login_required, admin_required
+from security import parse_non_negative_int, parse_positive_int
 
 birds_bp = Blueprint("birds", __name__, url_prefix="/api/birds")
 
@@ -42,17 +43,20 @@ def get_batches():
 @birds_bp.route("/batches", methods=["POST"])
 @admin_required
 def create_batch():
-    data = request.get_json() or {}
-    batch_name = data.get("batch_name", "").strip()
-    bird_type = data.get("bird_type", "EDD")
-    arrival_date = data.get("arrival_date", datetime.now().strftime("%Y-%m-%d"))
-    initial_quantity = int(data.get("initial_quantity", 0))
-    source_supplier = data.get("source_supplier", "").strip()
-    shed_location = data.get("shed_location", "").strip()
-    age_weeks = int(data.get("age_weeks", 0))
-    notes = data.get("notes", "").strip()
+    data = request.get_json(silent=True) or {}
+    batch_name = str(data.get("batch_name", "")).strip()
+    bird_type = str(data.get("bird_type", "EDD")).strip()
+    arrival_date = str(data.get("arrival_date", datetime.now().strftime("%Y-%m-%d"))).strip()
+    try:
+        initial_quantity = parse_positive_int(data.get("initial_quantity"), "initial_quantity")
+        age_weeks = parse_non_negative_int(data.get("age_weeks", 0), "age_weeks")
+    except ValueError as e:
+        return jsonify({"error": str(e)}), 400
+    source_supplier = str(data.get("source_supplier", "")).strip()
+    shed_location = str(data.get("shed_location", "")).strip()
+    notes = str(data.get("notes", "")).strip()
     
-    if not batch_name or initial_quantity <= 0:
+    if not batch_name:
         return jsonify({"error": "Batch name and a positive initial quantity are required"}), 400
         
     with get_db() as conn:
@@ -166,15 +170,18 @@ def get_mortality():
 @birds_bp.route("/mortality", methods=["POST"])
 @login_required
 def record_mortality():
-    data = request.get_json() or {}
-    date = data.get("date", datetime.now().strftime("%Y-%m-%d"))
+    data = request.get_json(silent=True) or {}
+    date = str(data.get("date", datetime.now().strftime("%Y-%m-%d"))).strip()
     batch_id = data.get("batch_id")
-    number_of_birds = int(data.get("number_of_birds", 0))
-    reason = data.get("reason", "Weakness")
-    shed_location = data.get("shed_location", "").strip()
-    notes = data.get("notes", "").strip()
+    try:
+        number_of_birds = parse_positive_int(data.get("number_of_birds"), "number_of_birds")
+    except ValueError as e:
+        return jsonify({"error": str(e)}), 400
+    reason = str(data.get("reason", "Weakness")).strip()
+    shed_location = str(data.get("shed_location", "")).strip()
+    notes = str(data.get("notes", "")).strip()
     
-    if not batch_id or number_of_birds <= 0:
+    if not batch_id:
         return jsonify({"error": "Batch and a positive number of birds are required"}), 400
         
     with get_db() as conn:

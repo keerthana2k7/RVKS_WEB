@@ -1,224 +1,152 @@
 # RVKS WEB
 ### Poultry Farm Management System
 
-A production-grade, practical livestock and on-farm feed mill operations platform for **RVKS WEB**, specifically designed for real family poultry farm management and feed production.
+A practical livestock and on-farm feed mill operations platform for **RVKS WEB**, designed for family poultry farm management and feed production.
 
 ---
 
-## 🌟 Key Highlights & Features
+## Key Features
 
-### 1. Simple User Experience for Farm Owners
-- **Touch-Optimized Large Action Buttons**: Common daily operations (Mortality, Egg Production, Attendance, Feed Usage, Feed Production) require just 1–2 clicks.
-- **Clear Labels & Clean Visual Hierarchy**: High contrast text, pre-filled sensible defaults, clear confirmation dialogs, and instant visual status indicators.
-- **Localized Standards**:
-  - Currency: **₹ INR**
-  - Dates: **DD-MM-YYYY** (Asia/Kolkata timezone)
-  - Plain English (structured for upcoming Tamil language i18n support)
+### 1. Farm Owner Dashboard & Localization
+- Touch-optimized daily workflows for Mortality, Egg Production, Attendance, Feed Usage, and Feed Production.
+- Localized standards: Currency (**₹ INR**), Dates (**DD-MM-YYYY**, Asia/Kolkata timezone).
 
 ### 2. Live Flock Population & Mortality Management
-- **Flock Categorization**: Chicks, Layers, EDD (Early Development / Dual-purpose), and custom breeds.
-- **Dynamic Batches**: Unlimited batches (including pre-configured **EDD Batch 1**, **EDD Batch 2**, and **EDD Batch 3**).
-- **Audit-Proof Bird Movements**: Tracks Initial Stock, Birds Received, Mortality, Sales, Transfers, and Adjustments.
-- **Atomic Mortality Logging**: Automatically deducts from flock batch count, prevents negative bird counts with database check constraints, and generates high-mortality alerts when daily losses cross safety thresholds.
+- Tracks Chicks, Layers, EDD, and custom bird batches.
+- Audit-proof bird movement ledger (Initial Stock, Mortality, Sales, Transfers, Adjustments).
+- Atomic mortality logging with database check constraints preventing negative counts and triggering high-mortality alerts.
 
 ### 3. Egg Production & Sales
-- Daily egg collection logs tracking **Good Eggs**, **Broken Eggs**, **Damaged Eggs**, **Eggs Sold**, and **Remaining Trays**.
-- Automatic revenue calculations based on current market selling price per egg.
-- Production and sales trends visualized through interactive 14-day charts.
+- Daily collection logs tracking good, broken, damaged, sold, and remaining eggs.
+- Automatic revenue calculation and 14-day production/sales trend charts.
 
 ### 4. Feed Mill & Self-Formulated Feed Production
-- **Custom Feed Recipes**: Configurable ingredient percentages for Layer Mash, EDD High-Yield Recipe, Chick Starter, and custom mixes.
-- **Stock Shortage Prevention Engine**: Validates raw material reserves (Maize, Soybean Meal, Rice Bran, DCP, Limestone, Minerals & Salt) before milling starts.
-  - If any ingredient is insufficient, the system halts and presents exact required vs available vs shortage quantities (e.g., *"Maize required: 500 kg, Available: 300 kg, Shortage: 200 kg"*).
-- **Automated Cost-Per-Kg Accounting**: Aggregates grain costs, milling labour, and electricity into total production cost and cost-per-kg.
-- **Feed Usage Tracking**: Records daily feed distributed to each shed and deducts from finished feed reserves in real time.
+- Custom feed recipes with configurable ingredient percentages.
+- Stock shortage prevention engine that halts milling when raw materials are insufficient.
+- Automated cost-per-kg accounting (raw materials, labour, electricity, other costs).
 
-### 5. Raw Material Supply & Supplier Tracking
-- Tracks purchases, invoices, unit rates, transport costs, and payment settlements.
-- Supplier history view answering: *What did we get? From whom? When? How much did it cost? How much has been paid? How much is pending?*
+### 5. Raw Material Deals & Supplier Tracking
+- Tracks raw material deals, deliveries, advances, partial/final payments, transport costs, and payment history.
+- Complete supplier purchase history and pending balances.
 
-### 6. Workers & Payroll
-- Worker profiles with daily, weekly, and monthly wage settings.
-- Daily attendance tracking (Present, Absent, Half Day, Leave) with duplicate prevention (1 record per worker per day) and monthly percentage summaries.
-- Historical wage payment records preserved permanently without overwriting past paystubs.
+### 6. Workers, Attendance & Payroll
+- Worker profiles with daily, weekly, and monthly salary types.
+- Daily and bulk attendance tracking with duplicate prevention (1 record per worker per day).
+- Automated payroll calculations covering regular salary, advances, extra/bonus payments, due dates, and remaining balances.
 
-### 7. Farm Financial Summary & 360° Reports
-- Net balance calculation: **`Net Balance = Total Income - Total Expenses`**.
-- Multi-dimensional reporting with date range and category filters for Workers, Attendance, Birds, Eggs, Raw Materials, Feed, Expenses, and Financial statements.
-- One-click export to **CSV (Excel compatible)** and **Print / PDF**.
+### 7. Financial Summary & Reports
+- Net balance tracking (`Net Balance = Total Income - Total Expenses`).
+- Multi-dimensional reports with CSV export (protected against spreadsheet formula injection) and print view.
 
-### 8. Mobile / Android & Offline Sync
-- **Progressive Web App (PWA)**: Works natively on Android devices (Chrome / Android browser -> *Add to Home Screen*).
-- **Offline Storage Queue**: If shed or field internet is lost, records for Attendance, Mortality, Egg Production, and Feed Usage are saved locally in **IndexedDB**.
-- **Auto Sync**: When internet reconnects, queued records are automatically dispatched to `/api/sync` without duplicate entries.
-- Status badges: `Online`, `Offline`, `Pending Sync (N)`, and `Synced ✓`.
+### 8. Progressive Web App (PWA) & Offline Sync
+- Installable on Android devices via browser *Add to Home Screen*.
+- Offline queue stored in IndexedDB with automatic synchronization to `/api/sync` when online.
 
 ---
 
-## 🔐 Access Credentials (Admin / Farm Owner Only)
+## Security & Access Control
 
-| Role | Username | Password | System Access Level |
-| :--- | :--- | :--- | :--- |
-| **Farm Owner (Admin)** | `REMOVED` | `REMOVED` | **Single System Administrator**: Complete control over livestock batches, feed mill, raw materials, inventory, worker records, payroll settlements, farm expenses, and financial balance. |
-
-> [!NOTE]
-> **Strict Access Control Requirement**: Only the Farm Owner (Admin) has system login credentials. There is **NO worker login or worker account system**. Workers exist purely as internal employee records created, edited, and monitored by the Farm Owner.
+- **Single-Role Architecture**: Only the **Farm Owner / Admin** has login access. Workers are strictly internal data records managed by the owner.
+- **No Default Credentials**: Hardcoded/default credentials are prohibited. The Farm Owner must configure a unique username and strong password (minimum 12 characters).
+- **Secure Authentication & Sessions**:
+  - Salted `scrypt` password hashing (`werkzeug.security`).
+  - Signing secret loaded exclusively from `RVKS_SECRET_KEY` (application fails closed if missing or weak).
+  - `HttpOnly`, `SameSite=Lax`, `Secure` (production) session cookies with CSRF token verification (`X-CSRF-Token`) and origin checking.
+  - Immediate server-side session revocation on logout, password rotation, or "Sign Out All Sessions".
+  - Login brute-force rate limiting and temporary lockout (`429 Too Many Requests`).
+- **Hardened API & Frontend**: Restricted CORS allowlist, HTTP security headers (CSP, `X-Frame-Options: DENY`, `nosniff`, `Cache-Control: no-store` on `/api/`), HTML output escaping, parameterized SQL queries, input validation, and CSV formula sanitization.
 
 ---
 
-## 🚀 Getting Started
+## Getting Started
 
-### Option A: Local Development (Windows / Linux / Mac)
+### Option A: Local Setup
 
-1. **Prerequisites**: Python 3.10+ installed.
-2. **Install Python Dependencies**:
+1. **Prerequisites**: Python 3.12+ (or 3.10+).
+2. **Install Dependencies**:
    ```powershell
    pip install -r requirements.txt
    ```
-3. **Start the Application Server**:
+3. **Configure Environment Variables**:
+   Copy `.env.example` to `.env` and generate a cryptographically random signing secret:
+   ```powershell
+   Copy-Item .env.example .env
+   python -c "import secrets; print(secrets.token_urlsafe(48))"
+   ```
+   Set `RVKS_SECRET_KEY` in `.env` to the generated value. For local HTTP-only development, set `RVKS_ENV=development` and `RVKS_COOKIE_SECURE=false`. Never commit `.env`.
+4. **Configure the Farm Owner / Admin Account**:
+   ```powershell
+   python backend/setup_admin.py setup
+   ```
+   Follow the interactive prompts to choose a unique username and strong password (at least 12 characters).
+   - To replace/rotate an existing administrator's credentials without deleting operational data:
+     ```powershell
+     python backend/setup_admin.py rotate
+     ```
+   - To disable and invalidate accounts with legacy/weak password hashes:
+     ```powershell
+     python backend/setup_admin.py invalidate-legacy
+     ```
+5. **Start the Server**:
    ```powershell
    python backend/app.py
    ```
-4. **Open in Browser**:
-   Open [http://localhost:5000](http://localhost:5000)
-
-The server will automatically initialize the database schema and load realistic seed data on first run.
-
----
+6. **Open in Browser**:
+   Visit `http://127.0.0.1:5000`.
 
 ### Option B: Docker Deployment
 
-1. **Start the Container**:
+1. Copy `.env.example` to `.env` and populate `RVKS_SECRET_KEY` (with `RVKS_ENV=production`).
+2. Start the container (runs as a non-root user under Gunicorn with dropped capabilities and read-only root filesystem):
    ```bash
    docker compose up --build -d
    ```
-2. **View Logs**:
+3. Configure the administrator account inside the container:
    ```bash
-   docker compose logs -f
+   docker compose exec rvks_web python backend/setup_admin.py setup
    ```
-3. **Open Application**:
-   Visit [http://localhost:5000](http://localhost:5000)
-
-Database records are persisted in the named Docker volume `farm_data`.
+4. Serve behind an HTTPS reverse proxy (e.g., Caddy or Nginx) when accessing outside localhost so `Secure` cookies remain enabled.
 
 ---
 
-## 🧪 Running Automated Tests
+## Running Automated Tests
 
-The application includes unit and integration test suites validating database constraints, stock deductions, shortage validations, and role restrictions:
+All tests use **isolated temporary SQLite databases** and never modify operational data:
 
 ```powershell
-# Run business logic tests
 python -m unittest backend/tests/test_farm_logic.py
-
-# Run API integration tests
 python -m unittest backend/tests/test_api.py
+python -m unittest backend/tests/test_security.py
 ```
 
 ---
 
-## 📁 Project Architecture
+## Preventive Security Setup (Git Hooks & GitHub)
 
-```
-RVKS_WEB/
-├── backend/
-│   ├── database/
-│   │   ├── schema.sql           # Complete relational schema (indexes, check constraints, WAL)
-│   │   ├── db.py                # Connection manager, transactions & audit logging
-│   │   ├── seed_data.py         # Realistic flock, worker, feed and supplier seed data
-│   │   └── farm.db              # SQLite production database (auto-created)
-│   ├── routes/
-│   │   ├── auth.py              # User authentication, tokens & role gates
-│   │   ├── dashboard.py         # Real-time KPI summaries, charts & active alert triggers
-│   │   ├── workers.py           # Worker directory, daily/bulk attendance, wage payments
-│   │   ├── birds.py             # Flocks, batch management, movements & atomic mortality
-│   │   ├── eggs.py              # Egg production, grading, sales & income
-│   │   ├── raw_materials.py     # Grain inventory, suppliers & purchase invoices
-│   │   ├── feed.py              # Recipes, milling validation engine, feed stock & usage
-│   │   ├── finance.py           # Expenses, revenue & net financial balance
-│   │   ├── reports.py           # Multi-dimensional reports & CSV/Excel export
-│   │   └── sync.py              # Offline sync batch processor
-│   ├── tests/
-│   │   ├── test_farm_logic.py   # Business logic & constraint unit tests
-│   │   └── test_api.py          # API integration and security tests
-│   └── app.py                   # Master Flask server & static asset host
-├── frontend/
-│   ├── pages/                   # Modular Page Views
-│   │   ├── login.html           # Dedicated Login Card & Quick-Role Fill
-│   │   ├── dashboard.html       # Live KPI Summary & Charts
-│   │   ├── workers.html         # Worker Directory & Actions
-│   │   ├── attendance.html      # Daily Attendance Marking Table
-│   │   ├── payments.html        # Wage Settlements & Payroll
-│   │   ├── batches.html         # Bird Batches & Shed Allocation
-│   │   ├── mortality.html       # Mortality Log & Alerts
-│   │   ├── eggs.html            # Egg Collection, Grading & Sales
-│   │   ├── suppliers.html       # Raw Material Suppliers
-│   │   ├── raw_materials.html   # Grain & Ingredient Reserves
-│   │   ├── purchases.html       # Supplier Purchase Invoices
-│   │   ├── feed_recipes.html    # Feed Formulations & Mash Ratios
-│   │   ├── feed_production.html # Feed Milling Batches & Cost/Kg
-│   │   ├── feed_stock.html      # Finished Feed Inventory
-│   │   ├── feed_usage.html      # Daily Feeding Distribution
-│   │   ├── expenses.html        # Operational Farm Expenses
-│   │   ├── income.html          # Revenue & Sales Dispatches
-│   │   ├── reports.html         # 360° Reports & CSV/PDF Export
-│   │   ├── audit.html           # System Audit Logs
-│   │   └── profile.html         # Farm Owner Settings & Access Control
-│   ├── components/              # Reusable Shared Components
-│   │   ├── navbar.html          # Header with Brand, Sync & User Status
-│   │   ├── sidebar.html         # 18-View Navigation Menu & Roles
-│   │   ├── footer.html          # Responsive Application Footer
-│   │   ├── modals.html          # 11 Operational Action Forms
-│   │   └── toast.html           # Toast Notification Container
-│   ├── css/                     # Modular CSS Stylesheets
-│   │   ├── style.css            # Tokens, Themes & Layout Fundamentals
-│   │   ├── components.css       # Buttons, Cards, Modals & Forms
-│   │   ├── pages.css            # Page-Specific Layouts & Charts
-│   │   ├── responsive.css       # Tablet, Mobile & Print Queries
-│   │   └── index.css            # Master Bundle (Backward Compatibility)
-│   ├── js/                      # Modular JavaScript Architecture
-│   │   ├── main.js              # Central App Router & Coordinator
-│   │   ├── components.js        # Component Loader & Event Delegator
-│   │   ├── auth.js              # Login, Role Gating & Permissions
-│   │   ├── dashboard.js         # Real-Time Dashboard KPI Loader
-│   │   ├── api.js               # REST Client & Token Interceptor
-│   │   ├── utils.js             # Date, Currency & Modal Helpers
-│   │   ├── charts.js            # Interactive Chart.js Visualizations
-│   │   ├── offline_sync.js      # IndexedDB Offline Sync Queue
-│   │   └── app.js               # Master Export (Backward Compatibility)
-│   ├── assets/                  # Media & Static Assets
-│   │   ├── icons/               # PWA Icons (192x192, 512x512)
-│   │   ├── images/              # Farm Visuals & Documentation Images
-│   │   └── fonts/               # Typography Assets
-│   ├── manifest.json            # PWA Manifest for Android Installation
-│   ├── sw.js                    # Service Worker for Offline Asset Caching
-│   └── index.html               # Streamlined SPA Shell & Layout Mounts
-├── Dockerfile                   # Production Docker container build
-├── docker-compose.yml           # Multi-platform Docker Compose deployment
-├── requirements.txt             # Python backend dependencies
-└── README.md                    # System documentation
-```
-
----
-
-## 💾 Database Backup & Restore
-
-### Backup
-To create a live point-in-time backup:
+### Install Gitleaks Pre-Commit Hook (Windows PowerShell)
 ```powershell
-copy backend\database\farm.db backend\database\farm_backup_%date%.db
+winget install --id Gitleaks.Gitleaks -e
+powershell -ExecutionPolicy Bypass -File scripts/install-hooks.ps1
 ```
 
-### Restore
-To restore from backup:
-```powershell
-copy backend\database\farm_backup_YYYY-MM-DD.db backend\database\farm.db
-```
+### Recommended GitHub Repository Settings
+Configure the following in GitHub **Settings -> Code security** (never expose secrets in commits):
+- **Secret scanning**: Enabled
+- **Push protection**: Enabled
+- **Dependabot alerts**: Enabled
+- **Dependabot security updates**: Enabled
+- **Private vulnerability reporting**: Enabled
+
+Automated workflows in `.github/workflows/` run Gitleaks (`secret-scan.yml`) and `pip-audit` + OSV-Scanner (`dependency-scan.yml`) with minimal `contents: read` permissions.
 
 ---
 
-## 📱 Android Installation Instructions
-1. Connect your Android phone to the same local WiFi network as the server (or host on a farm cloud/LAN IP).
-2. Open Chrome on the Android device and browse to `http://<SERVER_IP>:5000`.
-3. Tap the Chrome menu (three dots `⋮`) and select **"Add to Home Screen"** or **"Install App"**.
-4. Launch **RVKS Farm** directly from the home screen icon for full-screen touch operation.
+## Database Backup & Restore
+
+Store backups in a secure, private location **outside** the Git repository:
+
+```powershell
+Copy-Item backend\database\farm.db C:\secure-backups\farm_backup.db
+```
+
+See [SECURITY.md](SECURITY.md) for vulnerability reporting guidelines.

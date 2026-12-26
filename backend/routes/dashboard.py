@@ -2,6 +2,7 @@ from flask import Blueprint, jsonify, request
 from datetime import datetime, timedelta
 from database.db import get_db
 from routes.auth import login_required
+from security import clamp_limit
 
 dashboard_bp = Blueprint("dashboard", __name__, url_prefix="/api/dashboard")
 
@@ -372,7 +373,7 @@ def get_alerts():
 @dashboard_bp.route("/recent-activities", methods=["GET"])
 @login_required
 def get_recent_activities():
-    limit = int(request.args.get("limit", 20))
+    limit = clamp_limit(request.args.get("limit", 20), default=20, max_limit=200)
     with get_db() as conn:
         cursor = conn.cursor()
         cursor.execute("""

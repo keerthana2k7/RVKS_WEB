@@ -4,6 +4,7 @@ import io
 import csv
 from database.db import get_db
 from routes.auth import login_required, admin_required
+from security import sanitize_csv_cell
 
 reports_bp = Blueprint("reports", __name__, url_prefix="/api/reports")
 
@@ -262,26 +263,27 @@ def generate_report(report_type):
         if export_format == "csv":
             output = io.StringIO()
             writer = csv.writer(output)
-            # RVKS WEB Header
-            writer.writerow(["RVKS WEB - Poultry Farm Management System"])
-            writer.writerow([title])
-            writer.writerow([f"Date Range: {from_date or 'All Time'} to {to_date or 'All Time'}"])
-            writer.writerow([f"Generated Date: {datetime.now().strftime('%d-%m-%Y %H:%M:%S')}"])
+            # RVKS WEB Header (all cells sanitized against CSV formula injection)
+            writer.writerow([sanitize_csv_cell("RVKS WEB - Poultry Farm Management System")])
+            writer.writerow([sanitize_csv_cell(title)])
+            writer.writerow([sanitize_csv_cell(f"Date Range: {from_date or 'All Time'} to {to_date or 'All Time'}")])
+            writer.writerow([sanitize_csv_cell(f"Generated Date: {datetime.now().strftime('%d-%m-%Y %H:%M:%S')}")])
             writer.writerow([])
             
             # Table Header
-            writer.writerow(columns)
+            writer.writerow([sanitize_csv_cell(c) for c in columns])
             
             # Rows
             for row in data:
-                writer.writerow(list(row.values()) if isinstance(row, dict) else row)
+                vals = list(row.values()) if isinstance(row, dict) else row
+                writer.writerow([sanitize_csv_cell(v) for v in vals])
                 
             # Totals
             if totals:
                 writer.writerow([])
                 writer.writerow(["TOTALS:"])
                 for k, v in totals.items():
-                    writer.writerow([k.replace("_", " ").title(), v])
+                    writer.writerow([sanitize_csv_cell(k.replace("_", " ").title()), sanitize_csv_cell(v)])
                     
             response = Response(output.getvalue(), mimetype="text/csv")
             response.headers["Content-Disposition"] = f"attachment; filename=RVKS_Farm_{report_type}_{datetime.now().strftime('%Y%m%d')}.csv"

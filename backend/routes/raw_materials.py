@@ -2,6 +2,7 @@ from flask import Blueprint, request, jsonify, g
 from datetime import datetime
 from database.db import get_db, log_audit
 from routes.auth import login_required, admin_required
+from security import parse_non_negative_float, parse_positive_float
 
 raw_materials_bp = Blueprint("raw_materials", __name__, url_prefix="/api/raw-materials")
 
@@ -32,8 +33,11 @@ def create_raw_material():
     material_name = data.get("material_name", "").strip()
     category = data.get("category", "Feed Ingredient").strip()
     unit = data.get("unit", "Kg").strip()
-    minimum_stock_level = float(data.get("minimum_stock_level", 100.0))
-    initial_stock = float(data.get("initial_stock", 0.0))
+    try:
+        minimum_stock_level = parse_non_negative_float(data.get("minimum_stock_level", 100.0), "minimum_stock_level")
+        initial_stock = parse_non_negative_float(data.get("initial_stock", 0.0), "initial_stock")
+    except ValueError as e:
+        return jsonify({"error": str(e)}), 400
     notes = data.get("notes", "").strip()
     
     if not material_name:
@@ -281,17 +285,21 @@ def record_purchase():
     
     supplier_id = data.get("supplier_id")
     material_id = data.get("material_id")
-    quantity = float(data.get("quantity", 0.0))
-    rate_per_unit = float(data.get("rate_per_unit", 0.0))
-    transport_cost = float(data.get("transport_cost", 0.0))
-    other_cost = float(data.get("other_cost", 0.0))
-    advance_paid = float(data.get("advance_paid", 0.0))
-    amount_paid_input = data.get("amount_paid")
-    payment_method = data.get("payment_method", "Bank Transfer").strip()
-    invoice_number = data.get("invoice_number", "").strip()
-    notes = data.get("notes", "").strip()
+    try:
+        quantity = parse_positive_float(data.get("quantity"), "quantity")
+        rate_per_unit = parse_positive_float(data.get("rate_per_unit"), "rate_per_unit")
+        transport_cost = parse_non_negative_float(data.get("transport_cost", 0.0), "transport_cost")
+        other_cost = parse_non_negative_float(data.get("other_cost", 0.0), "other_cost")
+        advance_paid = parse_non_negative_float(data.get("advance_paid", 0.0), "advance_paid")
+        amount_paid_raw = data.get("amount_paid")
+        amount_paid_input = parse_non_negative_float(amount_paid_raw, "amount_paid") if amount_paid_raw is not None and amount_paid_raw != "" else None
+    except ValueError as e:
+        return jsonify({"error": str(e)}), 400
+    payment_method = str(data.get("payment_method", "Bank Transfer")).strip()
+    invoice_number = str(data.get("invoice_number", "")).strip()
+    notes = str(data.get("notes", "")).strip()
     
-    if not supplier_id or not material_id or quantity <= 0 or rate_per_unit <= 0:
+    if not supplier_id or not material_id:
         return jsonify({"error": "Supplier, Raw Material, positive Quantity and Rate are required"}), 400
         
     # Automatic Calculations (Sections 6 & 7)
@@ -451,12 +459,12 @@ def record_deal_payment(deal_id):
     data = request.get_json() or {}
     payment_date = data.get("payment_date") or datetime.now().strftime("%Y-%m-%d")
     payment_type = data.get("payment_type", "Payment").strip() # Advance, Payment, Final Payment, Other
-    amount = float(data.get("amount", 0.0))
-    payment_method = data.get("payment_method", "Bank Transfer").strip()
-    notes = data.get("notes", "").strip()
-    
-    if amount <= 0:
-        return jsonify({"error": "Valid positive payment amount is required"}), 400
+    try:
+        amount = parse_positive_float(data.get("amount"), "amount")
+    except ValueError as e:
+        return jsonify({"error": str(e)}), 400
+    payment_method = str(data.get("payment_method", "Bank Transfer")).strip()
+    notes = str(data.get("notes", "")).strip()
         
     with get_db() as conn:
         cursor = conn.cursor()

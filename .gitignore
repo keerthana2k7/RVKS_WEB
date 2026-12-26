@@ -30,6 +30,38 @@ venv/
 .venv/
 ENV/
 
+# Environment variables & secrets (NEVER commit)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+*.jks
+*.keystore
+credentials.json
+secrets.json
+
+# Databases & backups (NEVER commit farm operational data)
+*.db
+*.db-journal
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+*.sql.bak
+*.dump
+*.bundle
+
+# Private security reports & scan outputs
+*SECURITY_AUDIT_REPORT*.md
+gitleaks-report*
+*raw_scan*
+backups/
+local_preserved/
+
 # IDEs and Editors
 .idea/
 .vscode/
@@ -40,11 +72,6 @@ ENV/
 
 # Logs
 *.log
-
-# SQLite temporary files
-*.db-journal
-*.db-shm
-*.db-wal
 
 # Operating System files
 .DS_Store

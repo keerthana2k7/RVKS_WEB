@@ -2,6 +2,7 @@ from flask import Blueprint, request, jsonify, g
 from datetime import datetime
 from database.db import get_db, log_audit
 from routes.auth import login_required, admin_required
+from security import parse_non_negative_float, parse_positive_float
 
 feed_bp = Blueprint("feed", __name__, url_prefix="/api/feed")
 
@@ -38,16 +39,18 @@ def get_recipes():
 @feed_bp.route("/recipes", methods=["POST"])
 @admin_required
 def create_recipe():
-    data = request.get_json() or {}
-    recipe_name = data.get("recipe_name", "").strip()
-    feed_type = data.get("feed_type", "").strip()
-    description = data.get("description", "").strip()
+    data = request.get_json(silent=True) or {}
+    recipe_name = str(data.get("recipe_name", "")).strip()
+    feed_type = str(data.get("feed_type", "")).strip()
+    description = str(data.get("description", "")).strip()
     items = data.get("items", []) # [{ material_id, percentage }]
     
-    if not recipe_name or not feed_type or not items:
+    if not recipe_name or not feed_type or not isinstance(items, list) or not items:
         return jsonify({"error": "Recipe name, feed type, and ingredient items are required"}), 400
-        
-    total_pct = sum(float(i.get("percentage", 0)) for i in items)
+    try:
+        total_pct = sum(parse_positive_float(i.get("percentage"), "percentage", max_val=100.0) for i in items)
+    except ValueError as e:
+        return jsonify({"error": str(e)}), 400
     if abs(total_pct - 100.0) > 0.5:
         return jsonify({"error": f"Recipe ingredient percentages must total 100% (currently {total_pct:.1f}%)"}), 400
         
@@ -79,18 +82,21 @@ def create_recipe():
 @feed_bp.route("/produce", methods=["POST"])
 @login_required
 def produce_feed():
-    data = request.get_json() or {}
-    date = data.get("date", datetime.now().strftime("%Y-%m-%d"))
-    feed_type = data.get("feed_type", "").strip()
-    quantity_produced = float(data.get("quantity_produced", 0.0))
+    data = request.get_json(silent=True) or {}
+    date = str(data.get("date", datetime.now().strftime("%Y-%m-%d"))).strip()
+    feed_type = str(data.get("feed_type", "")).strip()
     recipe_id = data.get("recipe_id")
-    labour_cost = float(data.get("labour_cost", 0.0))
-    electricity_cost = float(data.get("electricity_cost", 0.0))
-    other_cost = float(data.get("other_cost", 0.0))
-    produced_by = data.get("produced_by", g.user.get("full_name", "Staff"))
-    notes = data.get("notes", "").strip()
+    try:
+        quantity_produced = parse_positive_float(data.get("quantity_produced"), "quantity_produced")
+        labour_cost = parse_non_negative_float(data.get("labour_cost", 0.0), "labour_cost")
+        electricity_cost = parse_non_negative_float(data.get("electricity_cost", 0.0), "electricity_cost")
+        other_cost = parse_non_negative_float(data.get("other_cost", 0.0), "other_cost")
+    except ValueError as e:
+        return jsonify({"error": str(e)}), 400
+    produced_by = str(data.get("produced_by", g.user.get("full_name", "Staff"))).strip()
+    notes = str(data.get("notes", "")).strip()
     
-    if not feed_type or quantity_produced <= 0 or not recipe_id:
+    if not feed_type or not recipe_id:
         return jsonify({"error": "Feed type, quantity produced, and recipe are required"}), 400
         
     with get_db() as conn:
@@ -283,14 +289,17 @@ def get_feed_usage():
 @feed_bp.route("/usage", methods=["POST"])
 @login_required
 def record_feed_usage():
-    data = request.get_json() or {}
-    date = data.get("date", datetime.now().strftime("%Y-%m-%d"))
+    data = request.get_json(silent=True) or {}
+    date = str(data.get("date", datetime.now().strftime("%Y-%m-%d"))).strip()
     batch_id = data.get("batch_id")
-    feed_type = data.get("feed_type", "").strip()
-    quantity = float(data.get("quantity", 0.0))
-    notes = data.get("notes", "").strip()
+    feed_type = str(data.get("feed_type", "")).strip()
+    try:
+        quantity = parse_positive_float(data.get("quantity"), "quantity")
+    except ValueError as e:
+        return jsonify({"error": str(e)}), 400
+    notes = str(data.get("notes", "")).strip()
     
-    if not batch_id or not feed_type or quantity <= 0:
+    if not batch_id or not feed_type:
         return jsonify({"error": "Batch, feed type, and positive quantity are required"}), 400
         
     with get_db() as conn:

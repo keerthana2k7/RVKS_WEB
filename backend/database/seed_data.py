@@ -1,37 +1,55 @@
-import hashlib
 import os
 from datetime import datetime, timedelta
+from werkzeug.security import generate_password_hash
 try:
     from database.db import get_db, init_db, log_audit
 except ImportError:
     from db import get_db, init_db, log_audit
+try:
+    from security import validate_password_strength, validate_username
+except ImportError:
+    validate_password_strength = None
+    validate_username = None
 
 def hash_password(password: str) -> str:
-    """Generates a secure SHA-256 hash with a salt."""
-    salt = None  # removed
-    return None  # legacy hash removed
+    """Generates a salted memory-hard scrypt password hash."""
+    return generate_password_hash(password, method="scrypt:32768:8:1", salt_length=16)
 
 def seed():
     init_db()
     with get_db() as conn:
         cursor = conn.cursor()
-        
-        # Check if already seeded
-        cursor.execute("SELECT COUNT(*) as count FROM users")
+
+        # Check if already seeded with farm data
+        cursor.execute("SELECT COUNT(*) as count FROM bird_types")
         if cursor.fetchone()["count"] > 0:
-            print("[SEED] Database already contains data. Skipping.")
+            print("[SEED] Database already contains operational data. Skipping.")
             return
 
-        print("[SEED] Seeding realistic farm data...")
+        print("[SEED] Seeding sample farm operational data...")
 
-        # 1. Users (Admin / Farm Owner ONLY - Workers do not have user accounts)
-        users = [
-            ("admin", hash_password("REMOVED_CRED"), "Farm Owner (Admin)", "owner_admin")
-        ]
-        cursor.executemany(
-            "INSERT INTO users (username, password_hash, full_name, role) VALUES (?, ?, ?, ?)",
-            users
-        )
+        # 1. Administrator Account: NEVER seed hardcoded/default credentials.
+        # Configure via RVKS_ADMIN_USERNAME / RVKS_ADMIN_PASSWORD env vars or run setup_admin.py.
+        admin_user = os.environ.get("RVKS_ADMIN_USERNAME", "").strip()
+        admin_pass = os.environ.get("RVKS_ADMIN_PASSWORD", "")
+        admin_name = os.environ.get("RVKS_ADMIN_FULL_NAME", "Farm Owner (Admin)").strip() or "Farm Owner (Admin)"
+        if admin_user and admin_pass:
+            if validate_username and validate_password_strength:
+                u_ok, u_msg = validate_username(admin_user)
+                if not u_ok:
+                    raise ValueError(f"Invalid RVKS_ADMIN_USERNAME: {u_msg}")
+                p_ok, p_msg = validate_password_strength(admin_pass, admin_user)
+                if not p_ok:
+                    raise ValueError(f"Invalid RVKS_ADMIN_PASSWORD: {p_msg}")
+            cursor.execute("SELECT COUNT(*) as count FROM users")
+            if cursor.fetchone()["count"] == 0:
+                cursor.execute(
+                    "INSERT INTO users (username, password_hash, full_name, role, status, token_version) VALUES (?, ?, ?, 'owner_admin', 'active', 1)",
+                    (admin_user, hash_password(admin_pass), admin_name)
+                )
+        else:
+            print("[SEED] No administrator credentials supplied via environment variables.")
+            print("[SEED] Run `python backend/setup_admin.py setup` to securely configure the Farm Owner account.")
 
         # 2. Bird Types
         bird_types = [

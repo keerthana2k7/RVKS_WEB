@@ -25,23 +25,20 @@
       
       <form id="formLogin" action="javascript:void(0);" onsubmit="event.preventDefault(); if(window.handleLogin) { window.handleLogin(event); } return false;" style="text-align: left;">
         <div class="form-group">
-          <label for="loginUsername">Admin Username or Email</label>
-          <input type="text" id="loginUsername" class="form-control" placeholder="Enter admin username"  autocomplete="username" required>
+          <label for="loginUsername">Admin Username</label>
+          <input type="text" id="loginUsername" class="form-control" placeholder="Enter admin username" autocomplete="username" required>
         </div>
         <div class="form-group">
           <label for="loginPassword">Password</label>
-          <input type="password" id="loginPassword" class="form-control" placeholder="Enter password"  autocomplete="current-password" required onkeydown="if(event.key==='Enter'){event.preventDefault(); if(window.handleLogin) window.handleLogin(event);}">
+          <input type="password" id="loginPassword" class="form-control" placeholder="Enter password" autocomplete="current-password" required onkeydown="if(event.key==='Enter'){event.preventDefault(); if(window.handleLogin) window.handleLogin(event);}">
         </div>
         <button type="submit" id="btnLoginSubmit" class="btn btn-primary" style="width: 100%; min-height: 50px; font-size: 1.05rem; margin-top: 1rem;">
           Sign In to Admin Dashboard
         </button>
       </form>
-
-      <div style="margin-top: 1rem; text-align: center;">
-        <button type="button" class="btn btn-secondary btn-sm" style="width: 100%;" data-removed="true">
-          REMOVED_AUTOFILL
-        </button>
-      </div>
+      <p style="margin-top: 1rem; font-size: 0.78rem; color: var(--text-dim); text-align: center;">
+        First-time setup? Run <code>python backend/setup_admin.py setup</code> on the server.
+      </p>
     </div>
   </div>
 

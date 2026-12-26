@@ -1,5 +1,3 @@
-version: '3.8'
-
 services:
   rvks_web:
     build:
@@ -8,13 +6,24 @@ services:
     container_name: rvks_web_poultry
     restart: unless-stopped
     ports:
-      - "5000:5000"
+      - "127.0.0.1:5000:5000"
+    env_file:
+      - .env
     environment:
       - PORT=5000
+      - RVKS_ENV=production
+      - RVKS_BIND_HOST=0.0.0.0
       - DATABASE_PATH=/app/backend/database/farm.db
       - TZ=Asia/Kolkata
     volumes:
       - farm_data:/app/backend/database
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    read_only: true
+    tmpfs:
+      - /tmp
 
 volumes:
   farm_data:

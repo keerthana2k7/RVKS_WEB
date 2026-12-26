@@ -1,4 +1,4 @@
-// RVKS WEB - Farm Owner / Admin Authentication Controller
+// RVKS WEB - Farm Owner / Admin Authentication Controller (Cookie + CSRF)
 import { Api } from "./api.js";
 import { showToast } from "./utils.js";
 
@@ -12,6 +12,21 @@ export const Auth = {
   isLoggedIn() {
     const user = Api.getUser();
     return Api.isLoggedIn() && user && (user.role === "owner_admin" || user.role === "admin");
+  },
+
+  async restoreSession() {
+    try {
+      const res = await Api.get("/api/auth/me", {}, { suppressAuthEvent: true });
+      if (res && res.user && (res.user.role === "owner_admin" || res.user.role === "admin")) {
+        Api.setUser(res.user);
+        Auth.user = res.user;
+        return res.user;
+      }
+    } catch {
+      Api.clearAuth();
+      Auth.user = null;
+    }
+    return null;
   },
 
   async handleLogin(e) {
@@ -37,34 +52,36 @@ export const Auth = {
 
     try {
       const res = await Api.post("/api/auth/login", { username, password });
-      
-      // Strict role check: only owner_admin / admin allowed
-      if (res.user.role !== "owner_admin" && res.user.role !== "admin") {
+
+      if (!res.user || (res.user.role !== "owner_admin" && res.user.role !== "admin")) {
         throw new Error("Access denied. Only Farm Owner / Admin can access this system.");
       }
 
-      Api.setToken(res.token);
+      if (res.csrf_token) {
+        Api.setCsrfToken(res.csrf_token);
+      }
       Api.setUser(res.user);
       Auth.user = res.user;
 
-      // Section 1: Clear Login Success Toast
-      showToast("Login Successful", "success", "Welcome back, Farm Owner!");
+      if (passwordInput) {
+        passwordInput.value = "";
+      }
 
+      showToast("Login Successful", "success", "Welcome back, Farm Owner!");
       Auth.checkAuth();
     } catch (err) {
-      console.error("[RVKS] Login error:", err);
+      console.error("[RVKS] Login error:", err.message || "Authentication failed");
       const errMsg = err.message || "";
-      if (
+      if (errMsg.toLowerCase().includes("too many")) {
+        showToast("Account Temporarily Locked", "error", errMsg);
+      } else if (
         errMsg.toLowerCase().includes("invalid") ||
         errMsg.toLowerCase().includes("credential") ||
         errMsg.toLowerCase().includes("password") ||
-        errMsg.toLowerCase().includes("user") ||
         errMsg.toLowerCase().includes("401")
       ) {
-        // Section 4: Invalid Login
         showToast("Invalid username or password", "error", "Please check your admin credentials and try again.");
       } else if (errMsg.toLowerCase().includes("access denied")) {
-        // Section 4: Access Denied
         showToast("Access Denied", "error", "Admin / Farm Owner access only.");
       } else {
         showToast("Login Failed", "error", errMsg || "Check server or credentials.");
@@ -78,27 +95,74 @@ export const Auth = {
     return false;
   },
 
-  checkAuth(onLoggedInCallback) {
-    const user = Api.getUser();
+  async handleChangePassword(e) {
+    if (e) e.preventDefault();
+    const curEl = document.getElementById("currentPasswordInput");
+    const newEl = document.getElementById("newPasswordInput");
+    const cfmEl = document.getElementById("confirmNewPasswordInput");
+    const current_password = curEl ? curEl.value : "";
+    const new_password = newEl ? newEl.value : "";
+    const confirm_password = cfmEl ? cfmEl.value : "";
+
+    if (new_password !== confirm_password) {
+      showToast("Password Mismatch", "error", "New password and confirmation do not match.");
+      return false;
+    }
+
+    try {
+      const res = await Api.post("/api/auth/change-password", { current_password, new_password });
+      if (res.csrf_token) {
+        Api.setCsrfToken(res.csrf_token);
+      }
+      if (curEl) curEl.value = "";
+      if (newEl) newEl.value = "";
+      if (cfmEl) cfmEl.value = "";
+      showToast("Password Updated", "success", "All previous sessions have been invalidated.");
+    } catch (err) {
+      showToast("Password Update Failed", "error", err.message || "Could not update password.");
+    }
+    return false;
+  },
+
+  async revokeAllSessions() {
+    try {
+      await Api.post("/api/auth/sessions/revoke-all", {});
+      Api.clearAuth();
+      Auth.user = null;
+      Auth.checkAuth();
+      showToast("Sessions Revoked", "success", "All active sessions have been signed out.");
+    } catch (err) {
+      showToast("Revocation Failed", "error", err.message || "Unable to revoke sessions.");
+    }
+  },
+
+  async checkAuth(onLoggedInCallback) {
+    let user = Api.getUser();
     const loginView = document.getElementById("loginView");
     const appView = document.getElementById("appView");
 
-    // Validate that the user exists and has the Admin role
-    if (user && Api.isLoggedIn() && (user.role === "owner_admin" || user.role === "admin")) {
+    if (!user) {
+      user = await Auth.restoreSession();
+    }
+
+    if (user && (user.role === "owner_admin" || user.role === "admin")) {
       Auth.user = user;
 
-      // Update Header info
       const userNameEl = document.getElementById("currentUserName");
       if (userNameEl) userNameEl.innerText = user.full_name || user.username || "Farm Owner";
 
       const userRoleEl = document.getElementById("currentUserRole");
       if (userRoleEl) userRoleEl.innerText = "Owner / Admin";
 
-      // Hide login, show app
+      const profileUsernameEl = document.getElementById("profileUsername");
+      if (profileUsernameEl) profileUsernameEl.innerText = user.username || "-";
+
+      const profileFullNameEl = document.getElementById("profileFullName");
+      if (profileFullNameEl) profileFullNameEl.innerText = user.full_name || user.username || "Farm Owner (Admin)";
+
       if (loginView) loginView.style.display = "none";
       if (appView) appView.style.display = "flex";
 
-      // All admin features are always enabled for the Farm Owner
       document.querySelectorAll(".admin-only").forEach(el => el.style.display = "");
 
       if (typeof onLoggedInCallback === "function") {
@@ -107,47 +171,45 @@ export const Auth = {
         window.onAuthSuccess(user);
       }
     } else {
-      // Not logged in or non-admin role
-      if (user && user.role !== "owner_admin" && user.role !== "admin") {
-        Api.clearAuth();
-        showToast("Access Denied", "error", "Admin / Farm Owner access only.");
-      }
       Auth.user = null;
       if (loginView) loginView.style.display = "flex";
       if (appView) appView.style.display = "none";
     }
   },
 
-  applyRoleVisibility(role) {
-    // Single-role architecture: Farm Owner has complete access to every module
+  applyRoleVisibility() {
     document.querySelectorAll(".admin-only").forEach(el => el.style.display = "");
   },
 
   async logout() {
     try {
       await Api.post("/api/auth/logout", {}).catch(() => {});
-    } catch (e) {
+    } catch {
       // Ignore network errors on logout
     }
-    // Section 2 & 9: Clear session and redirect to Login Page first
     Api.clearAuth();
     Auth.user = null;
-    Auth.checkAuth();
+    const loginView = document.getElementById("loginView");
+    const appView = document.getElementById("appView");
+    if (loginView) loginView.style.display = "flex";
+    if (appView) appView.style.display = "none";
 
-    // Section 2 & 9: Display Logout Success Toast on Login Screen
     showToast("Logged Out Successfully", "success", "See you again!");
   }
 };
 
-// Global session expiry listener (Section 4)
 window.addEventListener("auth:unauthorized", () => {
   Api.clearAuth();
   Auth.user = null;
-  Auth.checkAuth();
+  const loginView = document.getElementById("loginView");
+  const appView = document.getElementById("appView");
+  if (loginView) loginView.style.display = "flex";
+  if (appView) appView.style.display = "none";
   showToast("Session Expired", "warning", "Your session has expired. Please log in again.");
 });
 
-// Expose on window for inline HTML onclick/onsubmit handlers
 window.handleLogin = Auth.handleLogin.bind(Auth);
+window.handleChangePassword = Auth.handleChangePassword.bind(Auth);
+window.revokeAllSessions = Auth.revokeAllSessions.bind(Auth);
 window.logout = Auth.logout.bind(Auth);
 window.checkAuth = Auth.checkAuth.bind(Auth);

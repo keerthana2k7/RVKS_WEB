@@ -2,6 +2,7 @@ from flask import Blueprint, request, jsonify, g
 from datetime import datetime, timedelta
 from database.db import get_db, log_audit
 from routes.auth import login_required
+from security import parse_non_negative_float, parse_non_negative_int, parse_positive_int
 
 eggs_bp = Blueprint("eggs", __name__, url_prefix="/api/eggs")
 
@@ -41,18 +42,21 @@ def get_egg_records():
 @eggs_bp.route("", methods=["POST"])
 @login_required
 def record_egg_production():
-    data = request.get_json() or {}
-    date = data.get("date", datetime.now().strftime("%Y-%m-%d"))
+    data = request.get_json(silent=True) or {}
+    date = str(data.get("date", datetime.now().strftime("%Y-%m-%d"))).strip()
     batch_id = data.get("batch_id")
-    total_eggs = int(data.get("total_eggs", 0))
-    good_eggs = int(data.get("good_eggs", 0))
-    broken_eggs = int(data.get("broken_eggs", 0))
-    damaged_eggs = int(data.get("damaged_eggs", 0))
-    sold_eggs = int(data.get("sold_eggs", 0))
-    selling_price = float(data.get("selling_price", 5.50))
-    notes = data.get("notes", "").strip()
+    try:
+        total_eggs = parse_positive_int(data.get("total_eggs"), "total_eggs")
+        good_eggs = parse_non_negative_int(data.get("good_eggs", 0), "good_eggs")
+        broken_eggs = parse_non_negative_int(data.get("broken_eggs", 0), "broken_eggs")
+        damaged_eggs = parse_non_negative_int(data.get("damaged_eggs", 0), "damaged_eggs")
+        sold_eggs = parse_non_negative_int(data.get("sold_eggs", 0), "sold_eggs")
+        selling_price = parse_non_negative_float(data.get("selling_price", 5.50), "selling_price")
+    except ValueError as e:
+        return jsonify({"error": str(e)}), 400
+    notes = str(data.get("notes", "")).strip()
     
-    if not batch_id or total_eggs <= 0:
+    if not batch_id:
         return jsonify({"error": "Batch and positive total eggs are required"}), 400
         
     # Auto-adjust if good_eggs not explicitly passed

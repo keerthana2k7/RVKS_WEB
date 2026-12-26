@@ -2,14 +2,21 @@ from flask import Blueprint, request, jsonify, g
 from datetime import datetime
 from database.db import get_db, log_audit
 from routes.auth import login_required
+from security import parse_non_negative_float, parse_non_negative_int, parse_positive_float, parse_positive_int
 
 sync_bp = Blueprint("sync", __name__, url_prefix="/api/sync")
 
 @sync_bp.route("", methods=["POST"])
 @login_required
 def process_sync_queue():
-    data = request.get_json() or {}
+    data = request.get_json(silent=True) or {}
+    if not isinstance(data, dict):
+        return jsonify({"error": "Invalid request payload."}), 400
     queue = data.get("records", [])
+    if not isinstance(queue, list):
+        return jsonify({"error": "Records must be a list."}), 400
+    if len(queue) > 200:
+        return jsonify({"error": "Sync batch exceeds maximum limit of 200 records."}), 400
     
     results = []
     synced_count = 0
@@ -52,7 +59,7 @@ def process_sync_queue():
                 # 2. Mortality Sync
                 elif rec_type == "mortality":
                     b_id = p.get("batch_id")
-                    birds = int(p.get("number_of_birds", 0))
+                    birds = parse_positive_int(p.get("number_of_birds"), "number_of_birds")
                     dt = p.get("date", datetime.now().strftime("%Y-%m-%d"))
                     rsn = p.get("reason", "Weakness")
                     shed = p.get("shed_location", "")
@@ -61,9 +68,9 @@ def process_sync_queue():
                     cursor.execute("SELECT current_quantity, bird_type, batch_name FROM bird_batches WHERE id = ?", (b_id,))
                     b = cursor.fetchone()
                     if not b:
-                        raise Exception("Batch not found")
+                        raise ValueError("Batch not found")
                     if b["current_quantity"] < birds:
-                        raise Exception(f"Insufficient bird population. Available: {b['current_quantity']}")
+                        raise ValueError(f"Insufficient bird population. Available: {b['current_quantity']}")
                         
                     new_qty = b["current_quantity"] - birds
                     cursor.execute("""
@@ -84,12 +91,16 @@ def process_sync_queue():
                 elif rec_type == "egg_production":
                     b_id = p.get("batch_id")
                     dt = p.get("date", datetime.now().strftime("%Y-%m-%d"))
-                    tot = int(p.get("total_eggs", 0))
-                    good = int(p.get("good_eggs", tot))
-                    broken = int(p.get("broken_eggs", 0))
-                    dam = int(p.get("damaged_eggs", 0))
-                    sold = int(p.get("sold_eggs", 0))
-                    price = float(p.get("selling_price", 5.50))
+                    tot = parse_non_negative_int(p.get("total_eggs", 0), "total_eggs")
+                    good = parse_non_negative_int(p.get("good_eggs", tot), "good_eggs")
+                    broken = parse_non_negative_int(p.get("broken_eggs", 0), "broken_eggs")
+                    dam = parse_non_negative_int(p.get("damaged_eggs", 0), "damaged_eggs")
+                    sold = parse_non_negative_int(p.get("sold_eggs", 0), "sold_eggs")
+                    price = parse_non_negative_float(p.get("selling_price", 5.50), "selling_price")
+                    if good + broken + dam != tot:
+                        raise ValueError("Egg count breakdown must equal total eggs")
+                    if sold > good:
+                        raise ValueError("Sold eggs cannot exceed good eggs")
                     rem = good - sold
                     inc = round(sold * price, 2)
                     nt = p.get("notes", "Offline synced")
@@ -112,14 +123,14 @@ def process_sync_queue():
                 elif rec_type == "feed_usage":
                     b_id = p.get("batch_id")
                     ft = p.get("feed_type")
-                    qty = float(p.get("quantity", 0))
+                    qty = parse_positive_float(p.get("quantity"), "quantity")
                     dt = p.get("date", datetime.now().strftime("%Y-%m-%d"))
                     nt = p.get("notes", "Offline synced")
                     
                     cursor.execute("SELECT current_stock FROM feed_stock WHERE feed_type = ?", (ft,))
                     f_st = cursor.fetchone()
                     if not f_st or f_st["current_stock"] < qty:
-                        raise Exception(f"Insufficient {ft} feed stock")
+                        raise ValueError(f"Insufficient {ft} feed stock")
                         
                     new_st = f_st["current_stock"] - qty
                     cursor.execute("UPDATE feed_stock SET current_stock = ? WHERE feed_type = ?", (new_st, ft))
@@ -148,8 +159,11 @@ def process_sync_queue():
                     results.append({"queue_id": queue_id, "status": "error", "message": f"Unknown record type '{rec_type}'"})
                     error_count += 1
                     
-            except Exception as e:
+            except ValueError as e:
                 results.append({"queue_id": queue_id, "status": "error", "message": str(e)})
+                error_count += 1
+            except Exception:
+                results.append({"queue_id": queue_id, "status": "error", "message": "Failed to process sync record."})
                 error_count += 1
                 
         log_audit("Offline Queue Synced", "Sync", "SYNC", f"Processed {len(queue)} items ({synced_count} succeeded, {error_count} failed)", user_id=g.user["user_id"], username=g.user["username"], conn=conn)

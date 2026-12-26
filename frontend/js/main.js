@@ -1,9 +1,9 @@
 // RVKS WEB — Poultry Farm Management System Master Controller
 import { Api } from "./api.js";
 import { OfflineSync } from "./offline_sync.js";
-import { showToast, openModal, closeModal, formatDate, formatDateTime } from "./utils.js";
+import { showToast, openModal, closeModal, formatDate, formatDateTime, escapeHtml } from "./utils.js";
 import { Auth } from "./auth.js";
-import { loadDashboard } from "./dashboard.js?v=20261001_8";
+import { loadDashboard } from "./dashboard.js?v=20261226_sec1";
 import { loadComponent, loadShellComponents, ensureViewLoaded, preloadAllViews, initModalListeners, populateDropdowns, initForms } from "./components.js";
 
 // Global App State
@@ -171,27 +171,27 @@ function renderWorkersTable(workers) {
 
   tbody.innerHTML = workers.map(w => `
     <tr>
-      <td><strong>${w.worker_code}</strong></td>
+      <td><strong>${escapeHtml(w.worker_code)}</strong></td>
       <td>
-        <strong style="color: #fff; cursor: pointer;" onclick="window.viewWorkerHistory(${w.id})" title="Click to view history">${w.name}</strong>
+        <strong style="color: #fff; cursor: pointer;" onclick="window.viewWorkerHistory(${w.id})" title="Click to view history">${escapeHtml(w.name)}</strong>
       </td>
-      <td>${w.job_role}</td>
+      <td>${escapeHtml(w.job_role)}</td>
       <td>
-        <div>📞 ${w.phone || '-'}</div>
-        <div style="font-size: 0.8rem; color: var(--text-dim);">${w.address || ''}</div>
+        <div>📞 ${escapeHtml(w.phone || '-')}</div>
+        <div style="font-size: 0.8rem; color: var(--text-dim);">${escapeHtml(w.address || '')}</div>
       </td>
       <td>${w.date_of_joining || '-'}</td>
-      <td><strong>₹${Number(w.salary_amount || 0).toLocaleString()}</strong> <span style="font-size: 0.78rem; color: var(--text-dim);">(${w.salary_type})</span></td>
+      <td><strong>₹${Number(w.salary_amount || 0).toLocaleString()}</strong> <span style="font-size: 0.78rem; color: var(--text-dim);">(${escapeHtml(w.salary_type)})</span></td>
       <td>
-        <span class="badge ${w.payment_status === 'Paid' ? 'success' : 'warning'}">${w.payment_status || 'Pending'}</span>
+        <span class="badge ${w.payment_status === 'Paid' ? 'success' : 'warning'}">${escapeHtml(w.payment_status || 'Pending')}</span>
       </td>
       <td>${w.payment_date || '-'}</td>
       <td>
-        <span class="badge ${w.status === 'Active' ? 'success' : 'danger'}">${w.status}</span>
+        <span class="badge ${w.status === 'Active' ? 'success' : 'danger'}">${escapeHtml(w.status)}</span>
       </td>
       <td>
         <div style="display: flex; gap: 0.35rem; justify-content: center; flex-wrap: wrap;">
-          <button class="btn btn-primary btn-sm" onclick="window.openMakePayment(${w.id})" title="Make Payment for ${w.name}">
+          <button class="btn btn-primary btn-sm" onclick="window.openMakePayment(${w.id})" title="Make Payment for ${escapeHtml(w.name)}">
             💳 Pay
           </button>
           <button class="btn btn-secondary btn-sm" onclick="window.editWorker(${w.id})" title="Edit Worker Details">
@@ -297,15 +297,15 @@ window.viewWorkerHistory = async function(workerId) {
       <div style="background: rgba(255,255,255,0.03); border: 1px solid var(--border-color); border-radius: 8px; padding: 1rem; margin-bottom: 1.5rem;">
         <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.5rem;">
           <div>
-            <h4 style="font-size: 1.25rem; font-weight: 700; color: #fff; margin-bottom: 0.25rem;">${w.name} <span class="badge ${w.status === 'Active' ? 'success' : 'danger'}">${w.status}</span></h4>
-            <p style="color: var(--amber-400); font-weight: 600; font-size: 0.95rem; margin-bottom: 0.35rem;">${w.job_role} &bull; ${w.worker_code}</p>
-            <p style="font-size: 0.85rem; color: var(--text-dim);">Phone: <strong style="color: var(--text-main);">${w.phone || '-'}</strong> | Joined: <strong style="color: var(--text-main);">${w.date_of_joining || '-'}</strong></p>
-            <p style="font-size: 0.85rem; color: var(--text-dim); margin-top: 0.2rem;">Address: ${w.address || 'None'}</p>
+            <h4 style="font-size: 1.25rem; font-weight: 700; color: #fff; margin-bottom: 0.25rem;">${escapeHtml(w.name)} <span class="badge ${w.status === 'Active' ? 'success' : 'danger'}">${escapeHtml(w.status)}</span></h4>
+            <p style="color: var(--amber-400); font-weight: 600; font-size: 0.95rem; margin-bottom: 0.35rem;">${escapeHtml(w.job_role)} &bull; ${escapeHtml(w.worker_code)}</p>
+            <p style="font-size: 0.85rem; color: var(--text-dim);">Phone: <strong style="color: var(--text-main);">${escapeHtml(w.phone || '-')}</strong> | Joined: <strong style="color: var(--text-main);">${w.date_of_joining || '-'}</strong></p>
+            <p style="font-size: 0.85rem; color: var(--text-dim); margin-top: 0.2rem;">Address: ${escapeHtml(w.address || 'None')}</p>
           </div>
           <div style="text-align: right; background: rgba(0,0,0,0.2); padding: 0.75rem 1rem; border-radius: 6px;">
             <div style="font-size: 0.8rem; color: var(--text-dim);">Salary Setting</div>
             <div style="font-size: 1.25rem; font-weight: 700; color: var(--primary-400);">₹${Number(w.salary_amount).toLocaleString()}</div>
-            <div style="font-size: 0.8rem; color: var(--text-dim);">${w.salary_type} via ${w.payment_method}</div>
+            <div style="font-size: 0.8rem; color: var(--text-dim);">${escapeHtml(w.salary_type)} via ${escapeHtml(w.payment_method)}</div>
           </div>
         </div>
       </div>
@@ -353,13 +353,13 @@ window.viewWorkerHistory = async function(workerId) {
             ${pmt.length === 0 ? `<tr><td colspan="7" style="text-align: center; color: var(--text-dim);">No payment records found for this worker.</td></tr>` : 
               pmt.map(p => `
                 <tr>
-                  <td><strong>${p.payment_code}</strong></td>
-                  <td>${p.salary_period}</td>
+                  <td><strong>${escapeHtml(p.payment_code)}</strong></td>
+                  <td>${escapeHtml(p.salary_period)}</td>
                   <td>${p.payment_date}</td>
                   <td><strong style="color: var(--primary-300);">₹${Number(p.amount).toLocaleString()}</strong></td>
-                  <td>${p.payment_method}</td>
-                  <td><span class="badge ${p.status === 'Paid' ? 'success' : 'warning'}">${p.status}</span></td>
-                  <td>${p.notes || '-'}</td>
+                  <td>${escapeHtml(p.payment_method)}</td>
+                  <td><span class="badge ${p.status === 'Paid' ? 'success' : 'warning'}">${escapeHtml(p.status)}</span></td>
+                  <td>${escapeHtml(p.notes || '-')}</td>
                 </tr>
               `).join("")
             }
@@ -416,9 +416,9 @@ async function loadAttendance() {
 
   tbody.innerHTML = data.records.map(r => `
     <tr>
-      <td><strong>${r.worker_code}</strong></td>
-      <td><strong>${r.name}</strong></td>
-      <td>${r.job_role}</td>
+      <td><strong>${escapeHtml(r.worker_code)}</strong></td>
+      <td><strong>${escapeHtml(r.name)}</strong></td>
+      <td>${escapeHtml(r.job_role)}</td>
       <td>
         <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
           <label style="cursor: pointer;"><input type="radio" name="att_${r.worker_id}" value="Present" ${r.status === 'Present' ? 'checked' : ''} onchange="window.markAttendance(${r.worker_id}, 'Present')"> Present</label>
@@ -427,9 +427,9 @@ async function loadAttendance() {
           <label style="cursor: pointer;"><input type="radio" name="att_${r.worker_id}" value="Leave" ${r.status === 'Leave' ? 'checked' : ''} onchange="window.markAttendance(${r.worker_id}, 'Leave')"> Leave</label>
         </div>
       </td>
-      <td><input type="text" class="form-control" style="padding: 0.25rem 0.5rem; font-size: 0.85rem;" value="${r.check_in_time || ''}" placeholder="06:30" onblur="window.updateAttTime(${r.worker_id}, 'check_in', this.value)"></td>
-      <td><input type="text" class="form-control" style="padding: 0.25rem 0.5rem; font-size: 0.85rem;" value="${r.check_out_time || ''}" placeholder="18:00" onblur="window.updateAttTime(${r.worker_id}, 'check_out', this.value)"></td>
-      <td><input type="text" class="form-control" style="padding: 0.25rem 0.5rem; font-size: 0.85rem;" value="${r.notes || ''}" placeholder="Notes" onblur="window.updateAttNotes(${r.worker_id}, this.value)"></td>
+      <td><input type="text" class="form-control" style="padding: 0.25rem 0.5rem; font-size: 0.85rem;" value="${escapeHtml(r.check_in_time || '')}" placeholder="06:30" onblur="window.updateAttTime(${r.worker_id}, 'check_in', this.value)"></td>
+      <td><input type="text" class="form-control" style="padding: 0.25rem 0.5rem; font-size: 0.85rem;" value="${escapeHtml(r.check_out_time || '')}" placeholder="18:00" onblur="window.updateAttTime(${r.worker_id}, 'check_out', this.value)"></td>
+      <td><input type="text" class="form-control" style="padding: 0.25rem 0.5rem; font-size: 0.85rem;" value="${escapeHtml(r.notes || '')}" placeholder="Notes" onblur="window.updateAttNotes(${r.worker_id}, this.value)"></td>
     </tr>
   `).join("");
 }
@@ -554,15 +554,15 @@ export async function loadPayments() {
           return `
             <tr style="${w.is_payment_due ? 'background: rgba(239, 68, 68, 0.04);' : ''}">
               <td>
-                <span style="font-family: monospace; font-weight: 700; color: var(--primary-300);">${w.worker_code}</span>
+                <span style="font-family: monospace; font-weight: 700; color: var(--primary-300);">${escapeHtml(w.worker_code)}</span>
               </td>
               <td>
-                <div style="font-weight: 700; color: var(--text-main); font-size: 0.98rem;">${w.name}</div>
-                <div style="font-size: 0.76rem; color: var(--text-dim); margin-top: 0.1rem;">${w.job_role}</div>
+                <div style="font-weight: 700; color: var(--text-main); font-size: 0.98rem;">${escapeHtml(w.name)}</div>
+                <div style="font-size: 0.76rem; color: var(--text-dim); margin-top: 0.1rem;">${escapeHtml(w.job_role)}</div>
               </td>
               <td>
                 <strong>₹${Number(w.regular_salary_due).toLocaleString()}</strong>
-                <div style="font-size: 0.74rem; color: var(--text-dim);">${w.salary_type}</div>
+                <div style="font-size: 0.74rem; color: var(--text-dim);">${escapeHtml(w.salary_type)}</div>
               </td>
               <td>
                 <div>${formatDate(w.payment_due_date)}</div>
@@ -578,11 +578,11 @@ export async function loadPayments() {
                 <div style="font-size: 0.85rem;">${w.last_payment_date && w.last_payment_date !== '-' ? formatDate(w.last_payment_date) : '-'}</div>
               </td>
               <td>
-                <span class="badge ${statusBadgeClass}">${w.payment_status}</span>
+                <span class="badge ${statusBadgeClass}">${escapeHtml(w.payment_status)}</span>
               </td>
               <td style="text-align: center;">
                 <div style="display: flex; gap: 0.35rem; justify-content: center; flex-wrap: wrap;">
-                  <button class="btn btn-primary btn-sm" onclick="window.openMakePayment(${w.worker_id})" title="Make Payment for ${w.name}">
+                  <button class="btn btn-primary btn-sm" onclick="window.openMakePayment(${w.worker_id})" title="Make Payment for ${escapeHtml(w.name)}">
                     💳 Make Payment
                   </button>
                   <button class="btn btn-secondary btn-sm" onclick="window.viewWorkerPaymentHistory(${w.worker_id})" title="View History">
@@ -628,20 +628,20 @@ async function loadAllPaymentTransactions() {
 
       return `
         <tr>
-          <td><strong>${p.payment_code}</strong></td>
+          <td><strong>${escapeHtml(p.payment_code)}</strong></td>
           <td>${formatDate(p.payment_date)}</td>
           <td>
-            <strong>${p.worker_name}</strong> 
-            <span style="font-size: 0.78rem; color: var(--text-dim);">(${p.worker_code})</span>
+            <strong>${escapeHtml(p.worker_name)}</strong> 
+            <span style="font-size: 0.78rem; color: var(--text-dim);">(${escapeHtml(p.worker_code)})</span>
           </td>
-          <td><span class="badge ${typeBadge}">${p.payment_type || 'Salary'}</span></td>
+          <td><span class="badge ${typeBadge}">${escapeHtml(p.payment_type || 'Salary')}</span></td>
           <td>₹${baseAmt.toLocaleString()}</td>
           <td>${extraAmt > 0 ? `<span style="color: #06b6d4;">+₹${extraAmt.toLocaleString()}</span>` : '-'}</td>
           <td><strong style="color: var(--primary-400);">₹${totalAmt.toLocaleString()}</strong></td>
-          <td>${p.payment_method || 'Cash'}</td>
+          <td>${escapeHtml(p.payment_method || 'Cash')}</td>
           <td>
-            <div>${p.notes || '-'}</div>
-            ${p.extra_reason ? `<small style="color: var(--text-dim);">(Reason: ${p.extra_reason})</small>` : ''}
+            <div>${escapeHtml(p.notes || '-')}</div>
+            ${p.extra_reason ? `<small style="color: var(--text-dim);">(Reason: ${escapeHtml(p.extra_reason)})</small>` : ''}
           </td>
         </tr>
       `;
@@ -698,7 +698,7 @@ window.openMakePayment = async function(workerId = null) {
     if (select) {
       select.innerHTML = `<option value="">-- Choose Worker --</option>` + cachedPayrollWorkers.map(w => `
         <option value="${w.worker_id}" ${w.worker_id == workerId ? 'selected' : ''}>
-          ${w.name} (${w.worker_code}) — Remaining: ₹${Number(w.remaining_amount || 0).toLocaleString()}
+          ${escapeHtml(w.name)} (${escapeHtml(w.worker_code)}) — Remaining: ₹${Number(w.remaining_amount || 0).toLocaleString()}
         </option>
       `).join("");
       if (workerId) {
@@ -903,7 +903,7 @@ window.viewWorkerPaymentHistory = async function(workerId) {
 
     const subEl = document.getElementById("historyWorkerSub");
     if (subEl) {
-      subEl.innerHTML = `<strong>${worker.name}</strong> (${worker.worker_code}) &bull; ${worker.job_role} &bull; Salary: ₹${Number(worker.salary_amount || 0).toLocaleString()} (${worker.salary_type || 'Monthly'})`;
+      subEl.innerHTML = `<strong>${escapeHtml(worker.name)}</strong> (${escapeHtml(worker.worker_code)}) &bull; ${escapeHtml(worker.job_role)} &bull; Salary: ₹${Number(worker.salary_amount || 0).toLocaleString()} (${worker.salary_type || 'Monthly'})`;
     }
 
     const baseEl = document.getElementById("historyBasePaid");
@@ -929,16 +929,16 @@ window.viewWorkerPaymentHistory = async function(workerId) {
           return `
             <tr>
               <td>${formatDate(p.payment_date)}</td>
-              <td><strong>${p.payment_code}</strong></td>
-              <td>${p.salary_period || '-'}</td>
-              <td><span class="badge ${typeBadge}">${p.payment_type || 'Salary'}</span></td>
+              <td><strong>${escapeHtml(p.payment_code)}</strong></td>
+              <td>${escapeHtml(p.salary_period || '-')}</td>
+              <td><span class="badge ${typeBadge}">${escapeHtml(p.payment_type || 'Salary')}</span></td>
               <td>₹${bAmt.toLocaleString()}</td>
               <td>${eAmt > 0 ? `<span style="color: #06b6d4;">+₹${eAmt.toLocaleString()}</span>` : '-'}</td>
               <td><strong style="color: var(--primary-400);">₹${tAmt.toLocaleString()}</strong></td>
-              <td>${p.payment_method || 'Cash'}</td>
+              <td>${escapeHtml(p.payment_method || 'Cash')}</td>
               <td>
-                <div>${p.notes || '-'}</div>
-                ${p.extra_reason ? `<small style="color: var(--text-dim);">(Reason: ${p.extra_reason})</small>` : ''}
+                <div>${escapeHtml(p.notes || '-')}</div>
+                ${p.extra_reason ? `<small style="color: var(--text-dim);">(Reason: ${escapeHtml(p.extra_reason)})</small>` : ''}
               </td>
             </tr>
           `;
@@ -1001,16 +1001,16 @@ async function loadBatches() {
 
   tbody.innerHTML = data.batches.map(b => `
     <tr>
-      <td><strong>${b.batch_code}</strong></td>
-      <td><strong>${b.batch_name}</strong></td>
-      <td><span class="badge info">${b.bird_type}</span></td>
+      <td><strong>${escapeHtml(b.batch_code)}</strong></td>
+      <td><strong>${escapeHtml(b.batch_name)}</strong></td>
+      <td><span class="badge info">${escapeHtml(b.bird_type)}</span></td>
       <td>${formatDate(b.arrival_date)}</td>
       <td>${Number(b.initial_quantity).toLocaleString()}</td>
       <td><strong style="color: var(--primary-400); font-size: 1.05rem;">${Number(b.current_quantity).toLocaleString()}</strong></td>
-      <td>${b.shed_location || '-'}</td>
+      <td>${escapeHtml(b.shed_location || '-')}</td>
       <td>${b.age_weeks} weeks</td>
-      <td><span class="badge ${b.status === 'Active' ? 'success' : 'warning'}">${b.status}</span></td>
-      <td>${b.notes || '-'}</td>
+      <td><span class="badge ${b.status === 'Active' ? 'success' : 'warning'}">${escapeHtml(b.status)}</span></td>
+      <td>${escapeHtml(b.notes || '-')}</td>
     </tr>
   `).join("");
 }
@@ -1028,12 +1028,12 @@ async function loadMortality() {
   tbody.innerHTML = data.records.map(m => `
     <tr>
       <td>${formatDate(m.date)}</td>
-      <td><strong>${m.batch_name}</strong> (${m.batch_code})</td>
-      <td>${m.bird_type}</td>
+      <td><strong>${escapeHtml(m.batch_name)}</strong> (${escapeHtml(m.batch_code)})</td>
+      <td>${escapeHtml(m.bird_type)}</td>
       <td><strong style="color: var(--danger-500); font-size: 1.05rem;">${m.number_of_birds}</strong></td>
-      <td><span class="badge danger">${m.reason}</span></td>
-      <td>${m.shed_location || '-'}</td>
-      <td>${m.notes || '-'}</td>
+      <td><span class="badge danger">${escapeHtml(m.reason)}</span></td>
+      <td>${escapeHtml(m.shed_location || '-')}</td>
+      <td>${escapeHtml(m.notes || '-')}</td>
     </tr>
   `).join("");
 }
@@ -1060,7 +1060,7 @@ async function loadEggs() {
   tbody.innerHTML = recordsData.records.map(e => `
     <tr>
       <td>${formatDate(e.date)}</td>
-      <td><strong>${e.batch_name}</strong></td>
+      <td><strong>${escapeHtml(e.batch_name)}</strong></td>
       <td><strong>${Number(e.total_eggs).toLocaleString()}</strong></td>
       <td><span style="color: var(--primary-400);">${Number(e.good_eggs).toLocaleString()}</span></td>
       <td><span style="color: var(--amber-400);">${e.broken_eggs}</span> / <span style="color: var(--danger-500);">${e.damaged_eggs}</span></td>
@@ -1068,7 +1068,7 @@ async function loadEggs() {
       <td>${Number(e.remaining_eggs).toLocaleString()}</td>
       <td>₹${Number(e.selling_price).toFixed(2)}</td>
       <td><strong style="color: var(--primary-400);">₹${Number(e.total_income).toLocaleString()}</strong></td>
-      <td>${e.notes || '-'}</td>
+      <td>${escapeHtml(e.notes || '-')}</td>
     </tr>
   `).join("");
 }
@@ -1083,11 +1083,11 @@ async function loadSuppliers() {
 
   tbody.innerHTML = data.suppliers.map(s => `
     <tr>
-      <td><strong>${s.supplier_code}</strong></td>
-      <td><strong>${s.supplier_name}</strong></td>
-      <td>${s.phone || '-'}</td>
-      <td>${s.address || '-'}</td>
-      <td><span style="color: var(--amber-400);">${s.materials_supplied || '-'}</span></td>
+      <td><strong>${escapeHtml(s.supplier_code)}</strong></td>
+      <td><strong>${escapeHtml(s.supplier_name)}</strong></td>
+      <td>${escapeHtml(s.phone || '-')}</td>
+      <td>${escapeHtml(s.address || '-')}</td>
+      <td><span style="color: var(--amber-400);">${escapeHtml(s.materials_supplied || '-')}</span></td>
       <td>${s.total_purchases_count}</td>
       <td><strong>₹${Number(s.total_purchase_amount).toLocaleString()}</strong></td>
       <td><span style="color: var(--danger-500); font-weight: 600;">₹${Number(s.pending_payments).toLocaleString()}</span></td>
@@ -1115,8 +1115,8 @@ window.viewSupplierHistory = async function(supplierId) {
     if (matDiv) {
       matDiv.innerHTML = data.materials_breakdown.map(m => `
         <div style="background: var(--bg-surface-elevated); padding: 0.75rem; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
-          <strong style="color: var(--primary-300);">${m.material_name}</strong>: 
-          <span>${Number(m.total_qty).toLocaleString()} ${m.unit}</span> (₹${Number(m.total_spent).toLocaleString()})
+          <strong style="color: var(--primary-300);">${escapeHtml(m.material_name)}</strong>: 
+          <span>${Number(m.total_qty).toLocaleString()} ${escapeHtml(m.unit)}</span> (₹${Number(m.total_spent).toLocaleString()})
         </div>
       `).join("");
     }
@@ -1127,11 +1127,11 @@ window.viewSupplierHistory = async function(supplierId) {
       tbody.innerHTML = data.purchases.map(p => `
         <tr>
           <td>${formatDate(p.purchase_date)}</td>
-          <td><strong>${p.material_name}</strong></td>
-          <td>${Number(p.quantity).toLocaleString()} ${p.material_unit}</td>
+          <td><strong>${escapeHtml(p.material_name)}</strong></td>
+          <td>${Number(p.quantity).toLocaleString()} ${escapeHtml(p.material_unit)}</td>
           <td>₹${p.rate_per_unit}</td>
           <td><strong>₹${Number(p.total_cost).toLocaleString()}</strong></td>
-          <td><span class="badge ${p.payment_status === 'Paid' ? 'success' : 'warning'}">${p.payment_status}</span></td>
+          <td><span class="badge ${p.payment_status === 'Paid' ? 'success' : 'warning'}">${escapeHtml(p.payment_status)}</span></td>
         </tr>
       `).join("");
     }
@@ -1152,13 +1152,13 @@ async function loadRawMaterials() {
 
   tbody.innerHTML = data.materials.map(m => `
     <tr>
-      <td><strong>${m.material_code}</strong></td>
-      <td><strong>${m.material_name}</strong></td>
-      <td>${m.category}</td>
-      <td><strong style="font-size: 1.1rem; color: ${m.status === 'Low Stock' ? 'var(--amber-400)' : m.status === 'Out of Stock' ? 'var(--danger-500)' : 'var(--text-main)'};">${Number(m.current_stock).toLocaleString()} ${m.unit}</strong></td>
-      <td>${Number(m.minimum_stock_level).toLocaleString()} ${m.unit}</td>
-      <td><span class="badge ${m.status === 'Normal' ? 'success' : m.status === 'Low Stock' ? 'warning' : 'danger'}">${m.status}</span></td>
-      <td>${m.notes || '-'}</td>
+      <td><strong>${escapeHtml(m.material_code)}</strong></td>
+      <td><strong>${escapeHtml(m.material_name)}</strong></td>
+      <td>${escapeHtml(m.category)}</td>
+      <td><strong style="font-size: 1.1rem; color: ${m.status === 'Low Stock' ? 'var(--amber-400)' : m.status === 'Out of Stock' ? 'var(--danger-500)' : 'var(--text-main)'};">${Number(m.current_stock).toLocaleString()} ${escapeHtml(m.unit)}</strong></td>
+      <td>${Number(m.minimum_stock_level).toLocaleString()} ${escapeHtml(m.unit)}</td>
+      <td><span class="badge ${m.status === 'Normal' ? 'success' : m.status === 'Low Stock' ? 'warning' : 'danger'}">${escapeHtml(m.status)}</span></td>
+      <td>${escapeHtml(m.notes || '-')}</td>
     </tr>
   `).join("");
 }
@@ -1208,7 +1208,7 @@ export async function loadPurchases() {
         sups.forEach(s => {
           const opt = document.createElement("option");
           opt.value = s.id;
-          opt.textContent = `${s.supplier_name} (${s.supplier_code})`;
+          opt.textContent = `${escapeHtml(s.supplier_name)} (${escapeHtml(s.supplier_code)})`;
           supplierFilter.appendChild(opt);
         });
       } catch (e) {
@@ -1247,17 +1247,17 @@ function renderDealsTable(deals) {
     return `
       <tr>
         <td>
-          <span style="font-family: monospace; font-weight: 700; color: var(--primary-300); font-size: 0.92rem;">${d.purchase_code}</span>
+          <span style="font-family: monospace; font-weight: 700; color: var(--primary-300); font-size: 0.92rem;">${escapeHtml(d.purchase_code)}</span>
         </td>
         <td>${formatDate(d.deal_date || d.purchase_date)}</td>
         <td>
-          <div style="font-weight: 700; color: var(--text-main);">${d.supplier_name}</div>
+          <div style="font-weight: 700; color: var(--text-main);">${escapeHtml(d.supplier_name)}</div>
           <div style="font-size: 0.76rem; color: var(--text-dim); margin-top: 0.1rem;">
-            ${d.supplier_code} &bull; ${d.supplier_phone || 'No phone'}
+            ${escapeHtml(d.supplier_code)} &bull; ${d.supplier_phone || 'No phone'}
           </div>
         </td>
         <td>
-          <div style="font-weight: 600;">${d.material_name}</div>
+          <div style="font-weight: 600;">${escapeHtml(d.material_name)}</div>
           <div style="font-size: 0.75rem; color: var(--text-dim);">${d.material_category || 'Feed Ingredient'}</div>
         </td>
         <td>
@@ -1276,11 +1276,11 @@ function renderDealsTable(deals) {
           <div style="font-size: 0.84rem;">${d.payment_due_date ? formatDate(d.payment_due_date) : '-'}</div>
         </td>
         <td>
-          <span class="badge ${statusClass}">${d.payment_status}</span>
+          <span class="badge ${statusClass}">${escapeHtml(d.payment_status)}</span>
         </td>
         <td style="text-align: center;">
           <div style="display: flex; gap: 0.35rem; justify-content: center; flex-wrap: wrap;">
-            <button class="btn btn-primary btn-sm" onclick="window.openRecordDealPayment(${d.id})" title="Record Payment for Deal ${d.purchase_code}">
+            <button class="btn btn-primary btn-sm" onclick="window.openRecordDealPayment(${d.id})" title="Record Payment for Deal ${escapeHtml(d.purchase_code)}">
               💳 Payment
             </button>
             <button class="btn btn-secondary btn-sm" onclick="window.openDealPaymentHistory(${d.id})" title="View Payment History">
@@ -1429,7 +1429,7 @@ window.openRecordDealPayment = function(dealId) {
   if (elCode) elCode.innerText = deal.purchase_code;
 
   const elSup = document.getElementById("dpayBannerSupplier");
-  if (elSup) elSup.innerText = `${deal.supplier_name} (${deal.material_name})`;
+  if (elSup) elSup.innerText = `${escapeHtml(deal.supplier_name)} (${escapeHtml(deal.material_name)})`;
 
   const elTot = document.getElementById("dpayBannerTotal");
   if (elTot) elTot.innerText = `₹${Number(deal.total_deal_amount || deal.total_cost).toLocaleString()}`;
@@ -1519,7 +1519,7 @@ window.openDealPaymentHistory = async function(dealId) {
 
     const subEl = document.getElementById("dealHistorySub");
     if (subEl) {
-      subEl.innerHTML = `Deal: <strong style="color: var(--primary-300);">${deal.purchase_code}</strong> &bull; Supplier: <strong>${deal.supplier_name}</strong> &bull; Material: <strong>${deal.material_name}</strong>`;
+      subEl.innerHTML = `Deal: <strong style="color: var(--primary-300);">${escapeHtml(deal.purchase_code)}</strong> &bull; Supplier: <strong>${escapeHtml(deal.supplier_name)}</strong> &bull; Material: <strong>${escapeHtml(deal.material_name)}</strong>`;
     }
 
     const elTot = document.getElementById("dealHistTotal");
@@ -1544,12 +1544,12 @@ window.openDealPaymentHistory = async function(dealId) {
             <td>${formatDate(p.payment_date)}</td>
             <td>
               <span class="badge ${p.payment_type === 'Advance' ? 'info' : (p.payment_type === 'Final Payment' ? 'success' : '')}" style="font-size: 0.78rem;">
-                ${p.payment_type}
+                ${escapeHtml(p.payment_type)}
               </span>
             </td>
             <td><strong style="color: var(--primary-400);">₹${Number(p.amount).toLocaleString()}</strong></td>
-            <td>${p.payment_method}</td>
-            <td>${p.notes || '-'}</td>
+            <td>${escapeHtml(p.payment_method)}</td>
+            <td>${escapeHtml(p.notes || '-')}</td>
           </tr>
         `).join("");
       }
@@ -1573,17 +1573,17 @@ async function loadRecipes() {
     <div class="kpi-card" style="display: flex; flex-direction: column; justify-content: space-between;">
       <div>
         <div class="kpi-card-header">
-          <span class="badge info">${r.feed_type}</span>
-          <span style="font-size: 0.8rem; color: var(--text-dim);">${r.recipe_code}</span>
+          <span class="badge info">${escapeHtml(r.feed_type)}</span>
+          <span style="font-size: 0.8rem; color: var(--text-dim);">${escapeHtml(r.recipe_code)}</span>
         </div>
-        <h3 style="font-size: 1.2rem; margin-bottom: 0.35rem;">${r.recipe_name}</h3>
-        <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem;">${r.description || 'Standard formulation'}</p>
+        <h3 style="font-size: 1.2rem; margin-bottom: 0.35rem;">${escapeHtml(r.recipe_name)}</h3>
+        <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem;">${escapeHtml(r.description || 'Standard formulation')}</p>
         
         <h4 style="font-size: 0.85rem; text-transform: uppercase; color: var(--text-dim); margin-bottom: 0.5rem;">Formula Composition:</h4>
         <div style="display: flex; flex-direction: column; gap: 0.35rem;">
           ${r.items.map(i => `
             <div style="display: flex; justify-content: space-between; font-size: 0.85rem; padding: 0.2rem 0; border-bottom: 1px solid var(--border-light);">
-              <span>${i.material_name}</span>
+              <span>${escapeHtml(i.material_name)}</span>
               <strong>${i.percentage}% (${i.quantity_per_100kg} kg/100kg)</strong>
             </div>
           `).join("")}
@@ -1614,17 +1614,17 @@ async function loadFeedProduction() {
 
   tbody.innerHTML = data.data.map(fp => `
     <tr>
-      <td><strong>${fp.production_code}</strong></td>
+      <td><strong>${escapeHtml(fp.production_code)}</strong></td>
       <td>${formatDate(fp.date)}</td>
-      <td><span class="badge info">${fp.feed_type}</span></td>
-      <td>${fp.batch_number}</td>
-      <td><strong>${Number(fp.quantity_produced).toLocaleString()} ${fp.unit}</strong></td>
+      <td><span class="badge info">${escapeHtml(fp.feed_type)}</span></td>
+      <td>${escapeHtml(fp.batch_number)}</td>
+      <td><strong>${Number(fp.quantity_produced).toLocaleString()} ${escapeHtml(fp.unit)}</strong></td>
       <td>₹${Number(fp.raw_material_cost).toLocaleString()}</td>
       <td>₹${Number(fp.labour_cost).toLocaleString()}</td>
       <td>₹${Number(fp.electricity_cost).toLocaleString()}</td>
       <td><strong style="color: var(--primary-400); font-size: 1.05rem;">₹${Number(fp.total_cost).toLocaleString()}</strong></td>
       <td><strong style="color: var(--amber-400);">₹${Number(fp.cost_per_kg).toFixed(2)}/kg</strong></td>
-      <td>${fp.produced_by || '-'}</td>
+      <td>${escapeHtml(fp.produced_by || '-')}</td>
     </tr>
   `).join("");
 }
@@ -1640,10 +1640,10 @@ async function loadFeedStock() {
   container.innerHTML = data.stocks.map(fs => `
     <div class="kpi-card">
       <div class="kpi-card-header">
-        <span class="kpi-title">${fs.feed_type}</span>
+        <span class="kpi-title">${escapeHtml(fs.feed_type)}</span>
         <div class="kpi-icon">🌾</div>
       </div>
-      <div class="kpi-value">${Number(fs.current_stock).toLocaleString()} ${fs.unit}</div>
+      <div class="kpi-value">${Number(fs.current_stock).toLocaleString()} ${escapeHtml(fs.unit)}</div>
       <div class="kpi-subtext ${fs.is_low_stock ? 'highlight' : ''}">
         ${fs.is_low_stock ? `⚠️ Low Stock! Minimum is ${fs.minimum_stock_level} kg` : `Minimum Level: ${fs.minimum_stock_level} kg`}
       </div>
@@ -1659,13 +1659,13 @@ async function loadFeedUsage() {
 
   tbody.innerHTML = data.usages.map(u => `
     <tr>
-      <td><strong>${u.usage_code}</strong></td>
+      <td><strong>${escapeHtml(u.usage_code)}</strong></td>
       <td>${formatDate(u.date)}</td>
-      <td><strong>${u.batch_name}</strong> (${u.batch_code})</td>
-      <td>${u.bird_type}</td>
-      <td>${u.feed_type}</td>
-      <td><strong style="color: var(--amber-400); font-size: 1.05rem;">${Number(u.quantity).toLocaleString()} ${u.unit}</strong></td>
-      <td>${u.notes || '-'}</td>
+      <td><strong>${escapeHtml(u.batch_name)}</strong> (${escapeHtml(u.batch_code)})</td>
+      <td>${escapeHtml(u.bird_type)}</td>
+      <td>${escapeHtml(u.feed_type)}</td>
+      <td><strong style="color: var(--amber-400); font-size: 1.05rem;">${Number(u.quantity).toLocaleString()} ${escapeHtml(u.unit)}</strong></td>
+      <td>${escapeHtml(u.notes || '-')}</td>
     </tr>
   `).join("");
 }
@@ -1681,14 +1681,14 @@ async function loadExpenses() {
 
   tbody.innerHTML = data.expenses.map(e => `
     <tr>
-      <td><strong>${e.expense_code}</strong></td>
+      <td><strong>${escapeHtml(e.expense_code)}</strong></td>
       <td>${formatDate(e.date)}</td>
-      <td><span class="badge info">${e.category}</span></td>
-      <td>${e.description}</td>
+      <td><span class="badge info">${escapeHtml(e.category)}</span></td>
+      <td>${escapeHtml(e.description)}</td>
       <td><strong style="color: var(--danger-500); font-size: 1.05rem;">₹${Number(e.amount).toLocaleString()}</strong></td>
-      <td>${e.payment_method}</td>
+      <td>${escapeHtml(e.payment_method)}</td>
       <td>${e.paid_by || '-'}</td>
-      <td>${e.notes || '-'}</td>
+      <td>${escapeHtml(e.notes || '-')}</td>
     </tr>
   `).join("");
 }
@@ -1704,14 +1704,14 @@ async function loadIncome() {
 
   tbody.innerHTML = data.incomes.map(i => `
     <tr>
-      <td><strong>${i.income_code}</strong></td>
+      <td><strong>${escapeHtml(i.income_code)}</strong></td>
       <td>${formatDate(i.date)}</td>
-      <td><span class="badge success">${i.source}</span></td>
-      <td>${i.description}</td>
+      <td><span class="badge success">${escapeHtml(i.source)}</span></td>
+      <td>${escapeHtml(i.description)}</td>
       <td>${i.quantity > 0 ? `${Number(i.quantity).toLocaleString()} @ ₹${i.rate}` : '-'}</td>
       <td><strong style="color: var(--primary-400); font-size: 1.05rem;">₹${Number(i.amount).toLocaleString()}</strong></td>
-      <td>${i.payment_method}</td>
-      <td>${i.notes || '-'}</td>
+      <td>${escapeHtml(i.payment_method)}</td>
+      <td>${escapeHtml(i.notes || '-')}</td>
     </tr>
   `).join("");
 }
@@ -1737,14 +1737,14 @@ async function loadReportsView() {
 
   // Render Table Columns
   const thead = document.querySelector("#tableReport thead");
-  if (thead) thead.innerHTML = `<tr>${res.columns.map(c => `<th>${c}</th>`).join("")}</tr>`;
+  if (thead) thead.innerHTML = `<tr>${res.columns.map(c => `<th>${escapeHtml(c)}</th>`).join("")}</tr>`;
 
   // Render Table Body
   const tbody = document.querySelector("#tableReport tbody");
   if (tbody) {
     tbody.innerHTML = res.data.map(row => {
       const values = Object.values(row);
-      return `<tr>${values.map(v => `<td>${typeof v === 'number' ? Number(v).toLocaleString() : (v || '-')}</td>`).join("")}</tr>`;
+      return `<tr>${values.map(v => `<td>${typeof v === 'number' ? Number(v).toLocaleString() : escapeHtml(v || '-')}</td>`).join("")}</tr>`;
     }).join("");
   }
 
@@ -1754,8 +1754,8 @@ async function loadReportsView() {
     if (res.totals && Object.keys(res.totals).length > 0) {
       totalsDiv.innerHTML = Object.entries(res.totals).map(([k, v]) => `
         <div style="background: var(--bg-surface-elevated); padding: 0.75rem 1.25rem; border-radius: var(--radius-md); border: 1px solid var(--border-color);">
-          <span style="font-size: 0.8rem; color: var(--text-dim); text-transform: uppercase;">${k.replace(/_/g, ' ')}</span>
-          <div style="font-size: 1.3rem; font-weight: 800; color: var(--primary-400);">${typeof v === 'number' ? `₹${Number(v).toLocaleString()}` : v}</div>
+          <span style="font-size: 0.8rem; color: var(--text-dim); text-transform: uppercase;">${escapeHtml(k.replace(/_/g, ' '))}</span>
+          <div style="font-size: 1.3rem; font-weight: 800; color: var(--primary-400);">${typeof v === 'number' ? `₹${Number(v).toLocaleString()}` : escapeHtml(v)}</div>
         </div>
       `).join("");
     } else {
@@ -1773,11 +1773,11 @@ async function loadAuditLogs() {
   tbody.innerHTML = data.activities.map(a => `
     <tr>
       <td>${formatDateTime(a.timestamp)}</td>
-      <td><strong>${a.username}</strong></td>
-      <td><span class="badge info">${a.module}</span></td>
-      <td><strong>${a.action}</strong></td>
-      <td>${a.record_id || '-'}</td>
-      <td>${a.details || '-'}</td>
+      <td><strong>${escapeHtml(a.username)}</strong></td>
+      <td><span class="badge info">${escapeHtml(a.module)}</span></td>
+      <td><strong>${escapeHtml(a.action)}</strong></td>
+      <td>${escapeHtml(a.record_id || '-')}</td>
+      <td>${escapeHtml(a.details || '-')}</td>
     </tr>
   `).join("");
 }
@@ -1844,7 +1844,7 @@ export async function initializeApp() {
   });
 
   // 7. Check Authentication State
-  Auth.checkAuth(async (user) => {
+  await Auth.checkAuth(async (user) => {
     State.user = user;
     await populateDropdowns();
     await navigateTo("dashboard");

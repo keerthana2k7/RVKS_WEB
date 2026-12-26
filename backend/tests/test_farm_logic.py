@@ -51,7 +51,7 @@ class TestFarmBusinessLogic(unittest.TestCase):
             conn.execute("DELETE FROM users")
             
             # Insert basic test entities
-            conn.execute("INSERT INTO users (username, password_hash, full_name, role) VALUES ('admin', 'hash', 'Admin', 'owner_admin')")
+            conn.execute("INSERT INTO users (username, password_hash, full_name, role) VALUES ('test_owner', 'non_login_fixture', 'Test Owner', 'owner_admin')")
             conn.execute("INSERT INTO bird_batches (id, batch_code, batch_name, bird_type, arrival_date, initial_quantity, current_quantity) VALUES (1, 'BATCH-001', 'EDD Batch 1', 'EDD', '2026-05-01', 1000, 1000)")
             conn.execute("INSERT INTO workers (id, worker_code, name, date_of_joining, job_role, salary_amount) VALUES (1, 'WRK-001', 'Test Worker', '2026-01-01', 'Hand', 500.0)")
             conn.execute("INSERT INTO suppliers (id, supplier_code, supplier_name) VALUES (1, 'SUP-001', 'Test Supplier')")

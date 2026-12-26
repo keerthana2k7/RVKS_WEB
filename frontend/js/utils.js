@@ -1,6 +1,21 @@
 // RVKS WEB - Utility Functions & Helpers
 
 /**
+ * Escapes untrusted text for safe insertion into HTML contexts (XSS mitigation).
+ * @param {*} value
+ * @returns {string}
+ */
+export function escapeHtml(value) {
+  if (value === null || value === undefined) return "";
+  return String(value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+/**
  * Displays a toast notification on the screen with title, description, and auto-dismiss
  * @param {string|object} titleOrMessage - Main toast title or message
  * @param {'success'|'error'|'warning'|'info'} [type='success'] - Notification category
@@ -31,30 +46,53 @@ export function showToast(titleOrMessage, type = "success", description = null, 
     duration = titleOrMessage.duration || null;
   }
 
+  // Allowlist toast type to prevent unexpected CSS class injection
+  if (!["success", "error", "warning", "info"].includes(toastType)) {
+    toastType = "info";
+  }
+
   // Determine Icon symbol
   let iconSymbol = "✓";
   if (toastType === "error") iconSymbol = "✕";
   else if (toastType === "warning") iconSymbol = "⚠";
   else if (toastType === "info") iconSymbol = "ℹ";
 
-  // Create toast element
+  // Create toast element safely using textContent (no DOM XSS)
   const toast = document.createElement("div");
   toast.className = `toast ${toastType} toast-${toastType}`;
   toast.setAttribute("role", "alert");
-  toast.innerHTML = `
-    <div class="toast-icon">${iconSymbol}</div>
-    <div class="toast-content">
-      <div class="toast-title">${title}</div>
-      ${desc ? `<div class="toast-desc">${desc}</div>` : ""}
-    </div>
-    <button type="button" class="toast-close-btn" aria-label="Dismiss">&times;</button>
-  `;
+
+  const iconEl = document.createElement("div");
+  iconEl.className = "toast-icon";
+  iconEl.textContent = iconSymbol;
+
+  const contentEl = document.createElement("div");
+  contentEl.className = "toast-content";
+
+  const titleEl = document.createElement("div");
+  titleEl.className = "toast-title";
+  titleEl.textContent = String(title ?? "");
+  contentEl.appendChild(titleEl);
+
+  if (desc) {
+    const descEl = document.createElement("div");
+    descEl.className = "toast-desc";
+    descEl.textContent = String(desc);
+    contentEl.appendChild(descEl);
+  }
+
+  const closeBtn = document.createElement("button");
+  closeBtn.type = "button";
+  closeBtn.className = "toast-close-btn";
+  closeBtn.setAttribute("aria-label", "Dismiss");
+  closeBtn.textContent = "×";
+
+  toast.appendChild(iconEl);
+  toast.appendChild(contentEl);
+  toast.appendChild(closeBtn);
 
   // Bind manual close button
-  const closeBtn = toast.querySelector(".toast-close-btn");
-  if (closeBtn) {
-    closeBtn.addEventListener("click", () => dismissToast(toast));
-  }
+  closeBtn.addEventListener("click", () => dismissToast(toast));
 
   container.appendChild(toast);
 
@@ -159,6 +197,7 @@ export function formatNumber(val) {
 }
 
 // Expose on window for convenience and backward compatibility
+window.escapeHtml = escapeHtml;
 window.showToast = showToast;
 window.openModal = openModal;
 window.closeModal = closeModal;

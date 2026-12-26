@@ -2,6 +2,7 @@ from flask import Blueprint, request, jsonify, g
 from datetime import datetime, timedelta
 from database.db import get_db, log_audit
 from routes.auth import login_required, admin_required
+from security import parse_non_negative_float, parse_positive_float
 
 finance_bp = Blueprint("finance", __name__, url_prefix="/api/finance")
 
@@ -41,16 +42,19 @@ def get_expenses():
 @finance_bp.route("/expenses", methods=["POST"])
 @admin_required
 def add_expense():
-    data = request.get_json() or {}
-    date = data.get("date", datetime.now().strftime("%Y-%m-%d"))
-    category = data.get("category", "Other").strip()
-    description = data.get("description", "").strip()
-    amount = float(data.get("amount", 0.0))
-    payment_method = data.get("payment_method", "Cash")
-    paid_by = data.get("paid_by", "Owner")
-    notes = data.get("notes", "").strip()
+    data = request.get_json(silent=True) or {}
+    date = str(data.get("date", datetime.now().strftime("%Y-%m-%d"))).strip()
+    category = str(data.get("category", "Other")).strip()
+    description = str(data.get("description", "")).strip()
+    try:
+        amount = parse_positive_float(data.get("amount"), "amount")
+    except ValueError as e:
+        return jsonify({"error": str(e)}), 400
+    payment_method = str(data.get("payment_method", "Cash")).strip()
+    paid_by = str(data.get("paid_by", "Owner")).strip()
+    notes = str(data.get("notes", "")).strip()
     
-    if not description or amount <= 0:
+    if not description:
         return jsonify({"error": "Description and valid positive amount are required"}), 400
         
     with get_db() as conn:
@@ -105,15 +109,18 @@ def get_income():
 @finance_bp.route("/income", methods=["POST"])
 @admin_required
 def add_income():
-    data = request.get_json() or {}
-    date = data.get("date", datetime.now().strftime("%Y-%m-%d"))
-    source = data.get("source", "Other Income").strip()
-    description = data.get("description", "").strip()
-    quantity = float(data.get("quantity", 0.0))
-    rate = float(data.get("rate", 0.0))
-    amount = float(data.get("amount", 0.0))
-    payment_method = data.get("payment_method", "Cash")
-    notes = data.get("notes", "").strip()
+    data = request.get_json(silent=True) or {}
+    date = str(data.get("date", datetime.now().strftime("%Y-%m-%d"))).strip()
+    source = str(data.get("source", "Other Income")).strip()
+    description = str(data.get("description", "")).strip()
+    try:
+        quantity = parse_non_negative_float(data.get("quantity", 0.0), "quantity")
+        rate = parse_non_negative_float(data.get("rate", 0.0), "rate")
+        amount = parse_non_negative_float(data.get("amount", 0.0), "amount")
+    except ValueError as e:
+        return jsonify({"error": str(e)}), 400
+    payment_method = str(data.get("payment_method", "Cash")).strip()
+    notes = str(data.get("notes", "")).strip()
     
     if amount <= 0 and (quantity > 0 and rate > 0):
         amount = round(quantity * rate, 2)

@@ -1,7 +1,7 @@
 // RVKS WEB - Reusable Components Controller & Form Handlers
 import { Api } from "./api.js";
 import { OfflineSync } from "./offline_sync.js";
-import { openModal, closeModal, showToast } from "./utils.js";
+import { openModal, closeModal, showToast, escapeHtml } from "./utils.js";
 
 // View to Page mapping
 export const VIEW_PAGE_MAP = {
@@ -204,7 +204,7 @@ export async function populateDropdowns() {
     batchSelects.forEach(sel => {
       if (!sel) return;
       sel.innerHTML = batchesRes.batches.map(b => `
-        <option value="${b.id}">${b.batch_name} (${b.bird_type} - ${b.current_quantity} birds)</option>
+        <option value="${escapeHtml(b.id)}">${escapeHtml(b.batch_name)} (${escapeHtml(b.bird_type)} - ${escapeHtml(b.current_quantity)} birds)</option>
       `).join("");
     });
 
@@ -213,7 +213,7 @@ export async function populateDropdowns() {
     workerSelects.forEach(sel => {
       if (!sel) return;
       sel.innerHTML = workersRes.workers.map(w => `
-        <option value="${w.id}">${w.name} (${w.worker_code} - ${w.job_role})</option>
+        <option value="${escapeHtml(w.id)}">${escapeHtml(w.name)} (${escapeHtml(w.worker_code)} - ${escapeHtml(w.job_role)})</option>
       `).join("");
     });
 
@@ -222,7 +222,7 @@ export async function populateDropdowns() {
     supSelects.forEach(sel => {
       if (!sel) return;
       sel.innerHTML = suppliersRes.suppliers.map(s => `
-        <option value="${s.id}">${s.supplier_name} (${s.supplier_code})</option>
+        <option value="${escapeHtml(s.id)}">${escapeHtml(s.supplier_name)} (${escapeHtml(s.supplier_code)})</option>
       `).join("");
     });
 
@@ -231,7 +231,7 @@ export async function populateDropdowns() {
     matSelects.forEach(sel => {
       if (!sel) return;
       sel.innerHTML = materialsRes.materials.map(m => `
-        <option value="${m.id}">${m.material_name} (Stock: ${m.current_stock} ${m.unit})</option>
+        <option value="${escapeHtml(m.id)}">${escapeHtml(m.material_name)} (Stock: ${escapeHtml(m.current_stock)} ${escapeHtml(m.unit)})</option>
       `).join("");
     });
 
@@ -240,7 +240,7 @@ export async function populateDropdowns() {
     recipeSelects.forEach(sel => {
       if (!sel) return;
       sel.innerHTML = recipesRes.recipes.map(r => `
-        <option value="${r.id}">${r.recipe_name} (${r.feed_type})</option>
+        <option value="${escapeHtml(r.id)}">${escapeHtml(r.recipe_name)} (${escapeHtml(r.feed_type)})</option>
       `).join("");
     });
   } catch (err) {

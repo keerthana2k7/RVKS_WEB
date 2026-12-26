@@ -1,0 +1,54 @@
+title = "RVKS_WEB Secret Detection Configuration"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "rvks-hardcoded-secret-key"
+description = "Hardcoded Flask/JWT/Auth SECRET_KEY assignment"
+regex = '''(?i)\b(RVKS_SECRET_KEY|SECRET_KEY|JWT_SECRET|AUTH_SECRET|API_KEY)\s*=\s*["'][^"']{6,}["']'''
+tags = ["secret", "rvks"]
+
+[[rules]]
+id = "rvks-hardcoded-password-literal"
+description = "Hardcoded password literal"
+regex = '''(?i)\b(password|passwd|pwd|admin_password|default_password)\s*[:=]\s*["'][^"'\r\n]{4,}["']'''
+tags = ["credential", "rvks"]
+
+[[rules]]
+id = "rvks-autofill-demo-creds"
+description = "Auto-fill or demo login credential text in UI or source"
+regex = '''(?i)(auto-?fill\s+admin|demo\s+credentials|default\s+login\s+credentials)'''
+tags = ["credential", "rvks"]
+
+[[rules]]
+id = "rvks-html-prefilled-auth-input"
+description = "HTML login input with prefilled value attribute"
+regex = '''(?i)<input[^>]+id=["']login(?:Username|Password)["'][^>]+value=["'][^"']+["']'''
+tags = ["credential", "rvks"]
+
+[[rules]]
+id = "rvks-static-salt-sha256"
+description = "Weak SHA-256 password hashing with static salt"
+regex = '''hashlib\.sha256\(f["'][^"']+["']'''
+tags = ["crypto", "rvks"]
+
+[[rules]]
+id = "rvks-sqlite-db-file"
+description = "Tracked SQLite database file"
+path = '''(?i)\.(db|sqlite|sqlite3)$'''
+tags = ["database", "rvks"]
+
+[[rules]]
+id = "rvks-dotenv-file"
+description = "Committed .env secrets file"
+path = '''(?i)(^|/)\.env(\.[^/]+)?$'''
+tags = ["env", "rvks"]
+
+[allowlist]
+description = "Allow placeholder .env.example, Gitleaks config, and security test regexes"
+paths = [
+  '''(?i)(^|/)\.env\.example$''',
+  '''(?i)(^|/)backend/tests/test_security\.py$''',
+  '''(?i)(^|/)\.gitleaks\.toml$''',
+]
